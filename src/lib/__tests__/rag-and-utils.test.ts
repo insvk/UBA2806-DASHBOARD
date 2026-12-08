@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CASE_STUDIES } from "@/data/case-studies";
 import { ETHICAL_DIMENSIONS } from "@/data/framework";
+import {
+  ENGINEERING_GAPS_AND_CONTRIBUTIONS,
+  INDIAN_LEGAL_FRAMEWORK,
+  MCDA_CRITERIA,
+  MCDA_POLICY_OPTIONS,
+  PPT_BENCHMARK_CASES,
+} from "@/data/ppt-framework";
 import { SOURCE_MAP, SOURCE_REGISTRY } from "@/data/sources";
 import { retrieveGroundedContext } from "@/lib/rag";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -120,5 +127,31 @@ describe("API Rate Limiter", () => {
     const blocked = checkRateLimit(key, 2, 10_000);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("UBA2806 PPT Framework & MCDA Integrity", () => {
+  it("computes exact PPT baseline MCDA scores (3.25, 3.35, 4.10)", () => {
+    const calc = (optIndex: number) => {
+      const s = MCDA_POLICY_OPTIONS[optIndex].defaultScores;
+      const total = MCDA_CRITERIA.reduce(
+        (acc, c) => acc + s[c.key] * (c.defaultWeight / 100),
+        0
+      );
+      return Number(total.toFixed(2));
+    };
+
+    expect(calc(0)).toBe(3.25);
+    expect(calc(1)).toBe(3.35);
+    expect(calc(2)).toBe(4.1);
+  });
+
+  it("includes all 5 EZDF principles, 7 legal/ethical mandates, and 5 literature benchmarks", () => {
+    expect(ENGINEERING_GAPS_AND_CONTRIBUTIONS.ezdfPrinciples).toHaveLength(5);
+    expect(INDIAN_LEGAL_FRAMEWORK).toHaveLength(7);
+    expect(PPT_BENCHMARK_CASES).toHaveLength(5);
+    for (const b of PPT_BENCHMARK_CASES) {
+      expect(SOURCE_MAP[b.sourceId]).toBeDefined();
+    }
   });
 });

@@ -17,6 +17,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { DataQualityBadge } from "@/components/ui/DataQualityBadge";
 import { useTelemetry } from "@/components/providers/TelemetryProvider";
 import { CASE_STUDIES } from "@/data/case-studies";
+import { PPT_BENCHMARK_CASES } from "@/data/ppt-framework";
 
 export default function CompareCitiesPage() {
   const { telemetry } = useTelemetry();
@@ -257,6 +258,52 @@ export default function CompareCitiesPage() {
             </tr>
           </tbody>
         </table>
+      </section>
+
+      {/* Global & National Literature Comparative Matrix (from UBA2806 PPT) */}
+      <section className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="mb-3">
+          <h2 className="text-base font-bold text-slate-900">
+            Global &amp; Indian Literature Comparative Analysis (UBA2806 Study)
+          </h2>
+          <p className="text-xs text-slate-500">
+            Cross-case synthesis contrasting instrument design, outcomes, ethical strengths, and procedural failures
+          </p>
+        </div>
+
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full min-w-[760px] text-left text-xs">
+            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Case</th>
+                <th className="px-4 py-3">Instrument</th>
+                <th className="px-4 py-3">Reported Outcome</th>
+                <th className="px-4 py-3">Ethical Strength</th>
+                <th className="px-4 py-3">Ethical Concern</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 leading-relaxed text-slate-700">
+              {PPT_BENCHMARK_CASES.map((row) => (
+                <tr key={row.id}>
+                  <td className="px-4 py-3 font-bold text-slate-900">
+                    {row.city}
+                    <div className="text-[11px] font-normal text-slate-500">
+                      {row.country}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">{row.instrument}</td>
+                  <td className="px-4 py-3">{row.reportedOutcome}</td>
+                  <td className="px-4 py-3 text-emerald-800">{row.ethicalStrength}</td>
+                  <td className="px-4 py-3 text-rose-800">{row.ethicalConcern}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
+          <strong>Key Pattern:</strong> Schemes that combined empirical evidence, pilot trials, targeted mitigation, and legal due process endured; those lacking transit alternatives or procedural rigour were reversed or contested.
+        </div>
       </section>
 
       <div className="flex justify-end">

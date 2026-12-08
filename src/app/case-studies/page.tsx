@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight, Filter, MapPin, Search, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CASE_STUDIES } from "@/data/case-studies";
+import { PPT_BENCHMARK_CASES } from "@/data/ppt-framework";
+import { SOURCE_MAP } from "@/data/sources";
 import { useTelemetry } from "@/components/providers/TelemetryProvider";
 import type { EthicalTheme, EvidenceTier, InterventionType } from "@/types/urban-zone";
 
@@ -280,6 +282,69 @@ export default function CaseStudiesLibraryPage() {
           })}
         </section>
       )}
+
+      {/* Global & National Literature Benchmark Cases from UBA2806 Study */}
+      <section className="rounded-xl border border-slate-200/90 bg-white p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Literature Review: Global &amp; National Benchmark Cases (UBA2806)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Comparative evidence reviewed alongside Tamil Nadu&apos;s live corridors—covering London ULEZ, Stockholm trial &amp; referendum, Madrid Central/360 annulment lesson, Oslo parking reallocation, Delhi Odd-Even (2016), and Bengaluru Church Street / Raahgiri.
+            </p>
+          </div>
+          <Link
+            href="/ezdf"
+            className="text-xs font-semibold text-emerald-600 hover:underline"
+          >
+            Inspect EZDF &amp; MCDA Policy Lab →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {PPT_BENCHMARK_CASES.map((b) => {
+            const src = SOURCE_MAP[b.sourceId];
+            return (
+              <div
+                key={b.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">{b.city}</span>
+                    <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                      {b.country}
+                    </span>
+                  </div>
+                  <div className="mt-1 font-semibold text-teal-700">
+                    {b.instrument}
+                  </div>
+                  <p className="mt-2 leading-relaxed text-slate-600">
+                    {b.schemeDetails}
+                  </p>
+                  <p className="mt-2 text-slate-700">
+                    <strong>Outcome:</strong> {b.reportedOutcome}
+                  </p>
+                  <p className="mt-1.5 text-emerald-800">
+                    <strong>Lesson:</strong> {b.lesson}
+                  </p>
+                </div>
+                {src && (
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                  >
+                    Source: {src.publisher}
+                  </a>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

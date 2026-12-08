@@ -20,6 +20,7 @@ import {
   Scale,
   Search,
   Server,
+  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { useTelemetry } from "@/components/providers/TelemetryProvider";
 import { CASE_STUDIES } from "@/data/case-studies";
 import { ETHICAL_DIMENSIONS, GLOSSARY_TERMS } from "@/data/framework";
+import { ACADEMIC_METADATA, INDIAN_LEGAL_FRAMEWORK } from "@/data/ppt-framework";
 import { SOURCE_REGISTRY } from "@/data/sources";
 
 interface NavItem {
@@ -88,6 +90,12 @@ const NAV_GROUPS: NavGroup[] = [
         badge: "AI",
       },
       {
+        label: "EZDF & Policy Lab",
+        href: "/ezdf",
+        icon: <ShieldCheck className="h-4 w-4" />,
+        badge: "NEW",
+      },
+      {
         label: "Ethical Framework",
         href: "/framework",
         icon: <Scale className="h-4 w-4" />,
@@ -127,7 +135,7 @@ interface SearchEntry {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { telemetry, loading, refreshAll, realtimeState } = useTelemetry();
+  const { telemetry, loading, refreshAll } = useTelemetry();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -174,6 +182,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         title: g.term,
         subtitle: g.definition.slice(0, 85),
         href: `/learn#glossary`,
+      });
+    }
+    for (const law of INDIAN_LEGAL_FRAMEWORK) {
+      entries.push({
+        id: `law-${law.id}`,
+        kind: "Framework",
+        title: law.title,
+        subtitle: `${law.authority} — ${law.role.slice(0, 75)}...`,
+        href: `/ezdf`,
       });
     }
     for (const src of SOURCE_REGISTRY) {
@@ -308,12 +325,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <div className="min-w-0">
               <div className="truncate text-xs font-semibold text-white">
-                UBA2806 Research Hub
+                {ACADEMIC_METADATA.institution}
               </div>
               <div className="truncate text-[11px] text-slate-400">
-                {realtimeState === "connected"
-                  ? "Supabase Cloud Sync"
-                  : "Vercel · Open-Data Cloud"}
+                {ACADEMIC_METADATA.studentName} · {ACADEMIC_METADATA.registerNo}
               </div>
             </div>
           </div>
@@ -462,7 +477,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2">
               <Globe2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>
-                <strong>UBA2806 Capstone Research Platform</strong> — Case Study on Ethical Engineering of Car-Free &amp; Low-Emission Urban Zones. Educational resource, not an official municipal authority.
+                <strong>{ACADEMIC_METADATA.institution} · {ACADEMIC_METADATA.courseCode}</strong> — {ACADEMIC_METADATA.projectTitle} ({ACADEMIC_METADATA.studentName}, {ACADEMIC_METADATA.registerNo}; Guide: {ACADEMIC_METADATA.guideName}).
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-4">

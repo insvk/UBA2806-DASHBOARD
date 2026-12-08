@@ -614,6 +614,16 @@ export default function DashboardOverviewPage() {
                 <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
               </Link>
               <Link
+                href="/ezdf"
+                className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40"
+              >
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  EZDF, Legal Acts &amp; MCDA Policy Lab
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
+              </Link>
+              <Link
                 href="/framework"
                 className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40"
               >
