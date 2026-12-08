@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   BarChart3,
   BookOpen,
-  Compass,
   FileCheck2,
   Globe2,
   Home,
@@ -230,8 +230,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-3"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-gradient-to-br from-emerald-500/20 to-sky-600/30 text-emerald-400 shadow-inner">
-            <Compass className="h-5 w-5" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-emerald-400/30 bg-white p-0.5 shadow-sm">
+            <Image
+              src="https://images.squarespace-cdn.com/content/v1/6268bb18d74de925d9ff1bb9/afb1eaa4-6ab6-4d8a-b4f7-6ccd0a0776d9/Saveetha+simats.png"
+              alt="SIMATS Saveetha Engineering Logo"
+              width={40}
+              height={40}
+              unoptimized
+              className="h-full w-full rounded-full object-contain"
+            />
           </div>
           <div className="min-w-0">
             <div className="truncate text-sm font-bold tracking-tight text-white">
