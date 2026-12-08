@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase";
 import { CASE_STUDIES } from "@/data/case-studies";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({

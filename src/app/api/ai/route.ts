@@ -6,6 +6,9 @@ import { getAllCitiesTelemetry } from "@/lib/telemetry";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import type { AiChatResponse } from "@/types/urban-zone";
 
+export const maxDuration = 30;
+export const dynamic = "force-dynamic";
+
 const RequestSchema = z.object({
   prompt: z.string().trim().min(3).max(1800),
   citySlug: z.string().trim().max(40).optional(),

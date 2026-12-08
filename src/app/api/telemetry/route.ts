@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAllCitiesTelemetry } from "@/lib/telemetry";
 
+export const maxDuration = 30;
+export const dynamic = "force-dynamic";
+
 const QuerySchema = z.object({
   range: z.enum(["24h", "72h", "7d"]).default("24h"),
   refresh: z.enum(["0", "1"]).optional(),
