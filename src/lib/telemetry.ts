@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { CASE_STUDIES } from "@/data/case-studies";
+import { getSupabaseServerClient } from "@/lib/supabase";
 import type {
   CityTelemetry,
+  OpenAqStationReading,
   TelemetryHourlyPoint,
   TelemetryResponse,
   WeatherSnapshot,
@@ -35,95 +37,131 @@ interface CacheEntry {
 }
 
 const telemetryCache = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_TTL_MS = 3 * 60 * 1000;
 
-// Deterministic clearly-labelled sample fallback ONLY used if upstream Open-Meteo is unreachable.
-const STATIC_SAMPLE_BASELINES: Record<
-  string,
-  { no2: number; pm25: number; pm10: number; o3: number; eaqi: number; temp: number; wind: number; hum: number }
-> = {
-  london: { no2: 24.5, pm25: 9.8, pm10: 16.4, o3: 48.0, eaqi: 29, temp: 10.2, wind: 14.5, hum: 76 },
-  madrid: { no2: 29.1, pm25: 10.4, pm10: 19.2, o3: 54.0, eaqi: 33, temp: 12.8, wind: 9.2, hum: 62 },
-  barcelona: { no2: 26.8, pm25: 11.2, pm10: 21.0, o3: 56.5, eaqi: 35, temp: 14.6, wind: 11.4, hum: 68 },
-  oslo: { no2: 11.4, pm25: 6.1, pm10: 11.8, o3: 52.0, eaqi: 21, temp: 3.1, wind: 12.8, hum: 79 },
-  ghent: { no2: 19.6, pm25: 9.4, pm10: 16.1, o3: 47.0, eaqi: 26, temp: 9.4, wind: 16.0, hum: 80 },
-  paris: { no2: 25.3, pm25: 10.6, pm10: 18.0, o3: 49.5, eaqi: 31, temp: 10.8, wind: 13.1, hum: 74 },
-};
-
-function formatHourLabel(iso: string): string {
-  const parts = iso.split("T");
-  if (parts.length === 2) {
-    return `${parts[0].slice(5)} ${parts[1].slice(0, 5)}`;
-  }
-  return iso;
+function formatIstHourLabel(isoGmt: string): string {
+  const dt = new Date(`${isoGmt}Z`);
+  if (Number.isNaN(dt.getTime())) return isoGmt;
+  return dt.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Kolkata",
+  });
 }
 
-function buildSampleCityTelemetry(
+function buildUnavailableTelemetry(
   citySlug: string,
-  range: "24h" | "72h" | "7d",
-  retrievedAt: string
+  retrievedAt: string,
+  reason: string
 ): CityTelemetry {
   const study = CASE_STUDIES.find((c) => c.slug === citySlug) ?? CASE_STUDIES[0];
-  const base = STATIC_SAMPLE_BASELINES[study.slug] ?? STATIC_SAMPLE_BASELINES.london;
-  const hoursCount = range === "24h" ? 24 : range === "72h" ? 72 : 168;
-  const now = new Date(retrievedAt);
-
-  // Deterministic diurnal curve (NO random numbers)
-  const hourly: TelemetryHourlyPoint[] = [];
-  for (let i = hoursCount - 1; i >= 0; i--) {
-    const dt = new Date(now.getTime() - i * 3600 * 1000);
-    const iso = dt.toISOString().slice(0, 16);
-    const hour = dt.getUTCHours();
-    // Deterministic rush-hour offset pattern
-    const diurnalFactor = hour >= 7 && hour <= 9 ? 1.18 : hour >= 17 && hour <= 19 ? 1.22 : hour >= 1 && hour <= 5 ? 0.78 : 1.0;
-    hourly.push({
-      timestamp: iso,
-      label: formatHourLabel(iso),
-      nitrogen_dioxide: Number((base.no2 * diurnalFactor).toFixed(1)),
-      pm2_5: Number((base.pm25 * (0.95 + 0.08 * (diurnalFactor - 1))).toFixed(1)),
-      pm10: Number((base.pm10 * (0.95 + 0.08 * (diurnalFactor - 1))).toFixed(1)),
-      ozone: Number((base.o3 * (2 - diurnalFactor * 0.9)).toFixed(1)),
-      european_aqi: Math.round(base.eaqi * diurnalFactor),
-    });
-  }
-
-  const latest = hourly[hourly.length - 1];
-
   return {
     citySlug: study.slug,
     cityName: study.city,
     country: study.country,
+    region: study.region,
     code: study.code,
     latitude: study.coordinates.latitude,
     longitude: study.coordinates.longitude,
-    geographicScope: "City centre illustrative baseline (sample fallback)",
+    geographicScope: "Live upstream unavailable",
     latest: {
-      nitrogen_dioxide: latest?.nitrogen_dioxide ?? null,
-      pm2_5: latest?.pm2_5 ?? null,
-      pm10: latest?.pm10 ?? null,
-      ozone: latest?.ozone ?? null,
-      european_aqi: latest?.european_aqi ?? null,
+      nitrogen_dioxide: null,
+      pm2_5: null,
+      pm10: null,
+      ozone: null,
+      european_aqi: null,
     },
-    hourly,
+    hourly: [],
     weather: {
-      temperatureC: base.temp,
-      windSpeedKmh: base.wind,
-      relativeHumidityPct: base.hum,
-      observedAt: retrievedAt,
-      sourceName: "Sample Fallback Profile",
-      qualityStatus: "sample",
+      temperatureC: null,
+      windSpeedKmh: null,
+      relativeHumidityPct: null,
+      observedAt: null,
+      sourceName: "Open-Meteo Weather API",
+      qualityStatus: "unavailable",
     },
-    observedAt: retrievedAt,
+    openaqStations: [],
+    observedAt: null,
     retrievedAt,
-    providerName: "Static Sample Fallback (Upstream Unavailable)",
+    providerName: "Live Upstream Unreachable",
     providerUrl: "https://open-meteo.com/en/docs/air-quality-api",
-    qualityStatus: "sample",
-    caveat:
-      "SAMPLE FALLBACK DATA: Live Open-Meteo API request could not complete. Values reflect a static illustrative baseline rather than live measurements.",
+    qualityStatus: "unavailable",
+    caveat: `Real-time telemetry could not be retrieved (${reason}). No static fallback values are substituted.`,
   };
 }
 
-async function fetchCityFromOpenMeteo(
+async function fetchOpenAqStations(
+  lat: number,
+  lon: number
+): Promise<OpenAqStationReading[]> {
+  const apiKey = process.env.OPENAQ_API_KEY?.trim();
+  if (!apiKey || apiKey.length < 10) return [];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const locUrl = new URL("https://api.openaq.org/v3/locations");
+    locUrl.searchParams.set("coordinates", `${lat},${lon}`);
+    locUrl.searchParams.set("radius", "25000");
+    locUrl.searchParams.set("limit", "2");
+
+    const locRes = await fetch(locUrl.toString(), {
+      headers: { "X-API-Key": apiKey },
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!locRes.ok) return [];
+    const locJson = (await locRes.json()) as {
+      results?: Array<{
+        id: number;
+        name: string;
+        sensors?: Array<{ id: number; parameter: { name: string; units: string } }>;
+      }>;
+    };
+
+    const readings: OpenAqStationReading[] = [];
+    for (const loc of locJson.results ?? []) {
+      const latestRes = await fetch(
+        `https://api.openaq.org/v3/locations/${loc.id}/latest`,
+        {
+          headers: { "X-API-Key": apiKey },
+          signal: controller.signal,
+          cache: "no-store",
+        }
+      );
+      if (!latestRes.ok) continue;
+      const latestJson = (await latestRes.json()) as {
+        results?: Array<{
+          sensorsId: number;
+          value: number;
+          datetime?: { utc?: string };
+        }>;
+      };
+      for (const m of latestJson.results ?? []) {
+        const sensorMeta = loc.sensors?.find((s) => s.id === m.sensorsId);
+        if (!sensorMeta) continue;
+        readings.push({
+          locationId: loc.id,
+          locationName: loc.name,
+          parameter: sensorMeta.parameter.name,
+          value: Number(m.value.toFixed(1)),
+          unit: sensorMeta.parameter.units,
+          observedAt: m.datetime?.utc ?? new Date().toISOString(),
+        });
+      }
+    }
+    return readings.slice(0, 6);
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchCityLive(
   slug: string,
   range: "24h" | "72h" | "7d",
   retrievedAt: string
@@ -155,12 +193,16 @@ async function fetchCityFromOpenMeteo(
   wxUrl.searchParams.set("timezone", "GMT");
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 7000);
+  const timer = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const [aqRes, wxRes] = await Promise.all([
-      fetch(aqUrl.toString(), { signal: controller.signal, next: { revalidate: 300 } }),
-      fetch(wxUrl.toString(), { signal: controller.signal, next: { revalidate: 300 } }),
+    const [aqRes, wxRes, openaqStations] = await Promise.all([
+      fetch(aqUrl.toString(), { signal: controller.signal, cache: "no-store" }),
+      fetch(wxUrl.toString(), { signal: controller.signal, cache: "no-store" }),
+      fetchOpenAqStations(
+        study.coordinates.latitude,
+        study.coordinates.longitude
+      ),
     ]);
 
     if (!aqRes.ok) {
@@ -180,7 +222,7 @@ async function fetchCityFromOpenMeteo(
       if (!Number.isNaN(tsMs) && tsMs <= nowMs) {
         points.push({
           timestamp: ts,
-          label: formatHourLabel(ts),
+          label: formatIstHourLabel(ts),
           nitrogen_dioxide: aqParsed.hourly.nitrogen_dioxide?.[i] ?? null,
           pm2_5: aqParsed.hourly.pm2_5?.[i] ?? null,
           pm10: aqParsed.hourly.pm10?.[i] ?? null,
@@ -193,32 +235,34 @@ async function fetchCityFromOpenMeteo(
     const trimmed = points.slice(-maxPoints);
     const latestPoint = trimmed[trimmed.length - 1];
 
-    const weather: WeatherSnapshot = wxJson?.success && wxJson.data.current
-      ? {
-          temperatureC: wxJson.data.current.temperature_2m ?? null,
-          windSpeedKmh: wxJson.data.current.wind_speed_10m ?? null,
-          relativeHumidityPct: wxJson.data.current.relative_humidity_2m ?? null,
-          observedAt: `${wxJson.data.current.time}Z`,
-          sourceName: "Open-Meteo Weather API",
-          qualityStatus: "provisional",
-        }
-      : {
-          temperatureC: null,
-          windSpeedKmh: null,
-          relativeHumidityPct: null,
-          observedAt: null,
-          sourceName: "Open-Meteo Weather API",
-          qualityStatus: "unavailable",
-        };
+    const weather: WeatherSnapshot =
+      wxJson?.success && wxJson.data.current
+        ? {
+            temperatureC: wxJson.data.current.temperature_2m ?? null,
+            windSpeedKmh: wxJson.data.current.wind_speed_10m ?? null,
+            relativeHumidityPct: wxJson.data.current.relative_humidity_2m ?? null,
+            observedAt: `${wxJson.data.current.time}Z`,
+            sourceName: "Open-Meteo Weather API",
+            qualityStatus: "provisional",
+          }
+        : {
+            temperatureC: null,
+            windSpeedKmh: null,
+            relativeHumidityPct: null,
+            observedAt: null,
+            sourceName: "Open-Meteo Weather API",
+            qualityStatus: "unavailable",
+          };
 
     return {
       citySlug: study.slug,
       cityName: study.city,
       country: study.country,
+      region: study.region,
       code: study.code,
       latitude: study.coordinates.latitude,
       longitude: study.coordinates.longitude,
-      geographicScope: `CAMS ~10 m surface grid (${study.coordinates.latitude.toFixed(2)}, ${study.coordinates.longitude.toFixed(2)})`,
+      geographicScope: `CAMS Global ~10 m surface grid (${study.coordinates.latitude.toFixed(2)}, ${study.coordinates.longitude.toFixed(2)})`,
       latest: {
         nitrogen_dioxide: latestPoint?.nitrogen_dioxide ?? null,
         pm2_5: latestPoint?.pm2_5 ?? null,
@@ -228,16 +272,73 @@ async function fetchCityFromOpenMeteo(
       },
       hourly: trimmed,
       weather,
+      openaqStations,
       observedAt: latestPoint ? `${latestPoint.timestamp}Z` : retrievedAt,
       retrievedAt,
-      providerName: "Open-Meteo / Copernicus CAMS",
+      providerName:
+        openaqStations.length > 0
+          ? "Open-Meteo CAMS + OpenAQ (TNPCB/CPCB)"
+          : "Open-Meteo / Copernicus CAMS Global",
       providerUrl: "https://open-meteo.com/en/docs/air-quality-api",
       qualityStatus: "provisional",
       caveat:
-        "Modelled regional surface grid (~10 m) via Copernicus CAMS; kerbside arterial hotspots can exceed grid-cell averages.",
+        "Live Copernicus CAMS modelled surface background for Tamil Nadu coordinates; roadside traffic & industrial hotspots (e.g., Manali, SIDCO) may exceed grid averages.",
     };
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function persistLiveToSupabase(cities: CityTelemetry[]): Promise<number> {
+  const sb = getSupabaseServerClient();
+  if (!sb || !process.env.SUPABASE_SERVICE_ROLE_KEY) return 0;
+
+  const rows: Array<{
+    city_id: string;
+    indicator_id: string;
+    value: number;
+    unit: string;
+    geographic_scope: string;
+    observed_at: string;
+    retrieved_at: string;
+    source_id: string;
+    quality_status: string;
+  }> = [];
+
+  for (const c of cities) {
+    if (!c.observedAt || c.qualityStatus === "unavailable") continue;
+    const pairs: Array<[string, number | null, string]> = [
+      ["nitrogen_dioxide", c.latest.nitrogen_dioxide, "µg/m³"],
+      ["pm2_5", c.latest.pm2_5, "µg/m³"],
+      ["pm10", c.latest.pm10, "µg/m³"],
+      ["ozone", c.latest.ozone, "µg/m³"],
+    ];
+    for (const [indicatorId, val, unit] of pairs) {
+      if (val !== null) {
+        rows.push({
+          city_id: c.citySlug,
+          indicator_id: indicatorId,
+          value: val,
+          unit,
+          geographic_scope: c.geographicScope,
+          observed_at: c.observedAt,
+          retrieved_at: c.retrievedAt,
+          source_id: "open-meteo-aq-api",
+          quality_status: c.qualityStatus,
+        });
+      }
+    }
+  }
+
+  if (rows.length === 0) return 0;
+
+  try {
+    const { error } = await sb
+      .from("indicator_observations")
+      .upsert(rows, { onConflict: "city_id,indicator_id,observed_at" });
+    return error ? 0 : rows.length;
+  } catch {
+    return 0;
   }
 }
 
@@ -252,7 +353,7 @@ export async function getAllCitiesTelemetry(
 
   const retrievedAt = new Date().toISOString();
   const results = await Promise.allSettled(
-    CASE_STUDIES.map((cs) => fetchCityFromOpenMeteo(cs.slug, range, retrievedAt))
+    CASE_STUDIES.map((cs) => fetchCityLive(cs.slug, range, retrievedAt))
   );
 
   let liveCount = 0;
@@ -262,15 +363,21 @@ export async function getAllCitiesTelemetry(
       liveCount++;
       return res.value;
     }
-    return buildSampleCityTelemetry(slug, range, retrievedAt);
+    return buildUnavailableTelemetry(
+      slug,
+      retrievedAt,
+      res.reason instanceof Error ? res.reason.message : "Upstream timeout"
+    );
   });
+
+  const supabaseSyncedCount = await persistLiveToSupabase(cities);
 
   const upstreamStatus: TelemetryResponse["upstreamStatus"] =
     liveCount === CASE_STUDIES.length
       ? "live"
       : liveCount > 0
       ? "partial"
-      : "sample_fallback";
+      : "unavailable";
 
   const openaqConfigured = Boolean(
     process.env.OPENAQ_API_KEY && process.env.OPENAQ_API_KEY.trim().length > 10
@@ -282,18 +389,21 @@ export async function getAllCitiesTelemetry(
     retrievedAt,
     upstreamStatus,
     openaqConfigured,
+    supabaseSyncedCount,
     notice:
       upstreamStatus === "live"
-        ? "Live hourly Copernicus CAMS surface data fetched via Open-Meteo (urban background grid; not kerbside sensors)."
+        ? "100% Live cloud telemetry active via Open-Meteo Copernicus CAMS (IST timestamps) — zero static fallback numbers."
         : upstreamStatus === "partial"
-        ? "Partial live data: some cities fell back to clearly labelled sample profiles due to upstream timeout."
-        : "Sample fallback active: live Open-Meteo upstream could not be reached. Displayed values are static illustrative baselines.",
+        ? "Partial live telemetry: unavailable cities display N/A rather than static fallback values."
+        : "Live telemetry upstream unreachable. Values shown as Unavailable rather than synthetic placeholders.",
   };
 
-  telemetryCache.set(range, {
-    expiresAt: Date.now() + CACHE_TTL_MS,
-    payload,
-  });
+  if (liveCount > 0) {
+    telemetryCache.set(range, {
+      expiresAt: Date.now() + CACHE_TTL_MS,
+      payload,
+    });
+  }
 
   return payload;
 }

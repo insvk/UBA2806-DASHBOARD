@@ -41,6 +41,8 @@ const STOP_WORDS = new Set([
   "zones",
   "city",
   "cities",
+  "tamil",
+  "nadu",
 ]);
 
 function tokenize(text: string): string[] {
@@ -57,13 +59,12 @@ export function retrieveGroundedContext(
   maxPassages = 6
 ): { passages: RetrievedPassage[]; citations: AiCitation[] } {
   const tokens = tokenize(query);
-
   const candidates: Omit<RetrievedPassage, "score">[] = [];
 
   for (const cs of CASE_STUDIES) {
     candidates.push({
       id: `cs-overview-${cs.slug}`,
-      title: `${cs.city} (${cs.country}) — ${cs.policyName}`,
+      title: `${cs.city} (${cs.region}) — ${cs.policyName}`,
       content: [
         `Intervention type: ${cs.interventionType}.`,
         `Summary: ${cs.summary}`,
@@ -94,7 +95,7 @@ export function retrieveGroundedContext(
         `Failure modes: ${dim.failureModes.join(" ")}`,
         `Engineering safeguards: ${dim.engineeringSafeguards.join(" ")}`,
       ].join("\n"),
-      sourceIds: ["who-aqg-2021"],
+      sourceIds: ["cpcb-naaqs-tnpcb", "who-aqg-2021"],
     });
   }
 
@@ -103,7 +104,7 @@ export function retrieveGroundedContext(
       id: `typology-${typ.type}`,
       title: `Policy Typology: ${typ.type}`,
       content: `Access: ${typ.accessRule} Enforcement: ${typ.enforcement} Strengths: ${typ.strengths} Risks: ${typ.risks}`,
-      sourceIds: ["who-aqg-2021"],
+      sourceIds: ["gcc-nmt-policy-2014", "tn-ev-policy-cumta-2023"],
     });
   }
 
@@ -112,7 +113,7 @@ export function retrieveGroundedContext(
       id: `glossary-${g.term}`,
       title: `Definition: ${g.term}`,
       content: g.definition,
-      sourceIds: ["who-aqg-2021"],
+      sourceIds: ["cpcb-naaqs-tnpcb", "who-aqg-2021"],
     });
   }
 
@@ -143,14 +144,24 @@ export function retrieveGroundedContext(
     }
   }
 
-  // Always include WHO guidelines if air quality metrics are discussed
   if (
     tokens.some((t) =>
-      ["no2", "pm2", "pm10", "air", "who", "pollution", "health", "threshold"].some((k) =>
-        t.includes(k)
-      )
+      [
+        "no2",
+        "pm2",
+        "pm10",
+        "air",
+        "who",
+        "cpcb",
+        "naaqs",
+        "tnpcb",
+        "caaqms",
+        "pollution",
+        "threshold",
+      ].some((k) => t.includes(k))
     )
   ) {
+    citedIds.add("cpcb-naaqs-tnpcb");
     citedIds.add("who-aqg-2021");
   }
 

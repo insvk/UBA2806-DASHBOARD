@@ -79,7 +79,7 @@ const METRICS: Array<{
 export default function LiveDashboardPage() {
   const { telemetry, loading, error, range, setRange, refreshAll } =
     useTelemetry();
-  const [citySlug, setCitySlug] = useState("london");
+  const [citySlug, setCitySlug] = useState("chennai");
   const [metric, setMetric] = useState<TelemetryMetricKey>("nitrogen_dioxide");
 
   const study = useMemo(
@@ -98,9 +98,9 @@ export default function LiveDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb="URBAN ZONE OPERATIONS / LIVE TELEMETRY & MAP"
-        title="Live Urban Sustainability Dashboard"
-        subtitle="Inspect hourly Copernicus CAMS air quality, weather dispersion context, and spatial monitoring points with explicit provenance."
+        breadcrumb="URBAN ZONE OPERATIONS / TAMIL NADU LIVE TELEMETRY"
+        title="Tamil Nadu Live Sustainability Dashboard"
+        subtitle="100% live Copernicus CAMS air quality, Open-Meteo weather dispersion, optional OpenAQ CPCB/TNPCB CAAQMS feeds, and Supabase cloud sync."
         icon={<Activity className="h-5 w-5" />}
         ctaLabel="Refresh Live Feed"
         onCtaClick={() => void refreshAll(true)}
@@ -134,7 +134,7 @@ export default function LiveDashboardPage() {
             >
               {CASE_STUDIES.map((cs) => (
                 <option key={cs.slug} value={cs.slug}>
-                  {cs.city}, {cs.country} ({cs.interventionType})
+                  {cs.city}, Tamil Nadu ({cs.interventionType})
                 </option>
               ))}
             </select>
@@ -206,16 +206,21 @@ export default function LiveDashboardPage() {
         {telemetry && (
           <div
             className={`mt-4 flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs ${
-              telemetry.upstreamStatus === "sample_fallback"
-                ? "border-amber-200 bg-amber-50 text-amber-900"
+              telemetry.upstreamStatus === "unavailable"
+                ? "border-rose-200 bg-rose-50 text-rose-900"
                 : "border-teal-200/80 bg-teal-50/60 text-teal-900"
             }`}
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
-              <strong>Source Attribution:</strong> {cityTel?.providerName ?? telemetry.notice}{" "}
-              · Scope: {cityTel?.geographicScope ?? "City centre coordinates"}.{" "}
-              {cityTel?.caveat}
+              <strong>Live Cloud Provenance:</strong> {cityTel?.providerName ?? telemetry.notice}{" "}
+              · Scope: {cityTel?.geographicScope ?? "Tamil Nadu coordinates"}.{" "}
+              {cityTel?.caveat}{" "}
+              {telemetry.supabaseSyncedCount > 0 && (
+                <span className="font-semibold text-emerald-800">
+                  ({telemetry.supabaseSyncedCount} live readings synced to Supabase Cloud.)
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -370,6 +375,33 @@ export default function LiveDashboardPage() {
       </section>
 
       {/* Interactive Geospatial Map + Accessible Table */}
+      {cityTel && cityTel.openaqStations.length > 0 && (
+        <section className="rounded-xl border border-emerald-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <h2 className="text-base font-bold text-slate-900">
+            Live Ground-Level Station Feeds (OpenAQ / TNPCB / CPCB) — {study.city}
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Direct physical CAAQMS sensor measurements fetched live via OpenAQ v3
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {cityTel.openaqStations.map((st, idx) => (
+              <div
+                key={`${st.locationId}-${st.parameter}-${idx}`}
+                className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+              >
+                <div className="font-bold text-slate-900">{st.locationName}</div>
+                <div className="mt-1 text-lg font-bold text-emerald-700 tabular-nums">
+                  {st.parameter.toUpperCase()}: {st.value} {st.unit}
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  Observed (IST): {formatUtcShort(st.observedAt)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>

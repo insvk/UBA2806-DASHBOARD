@@ -63,9 +63,9 @@ export default function CaseStudiesLibraryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb="URBAN ZONES / CASE STUDY LIBRARY"
-        title="City Case Studies"
-        subtitle="Verified real-world car-free, superblock, circulation, and low-emission zone implementations with full ethical trade-off analysis."
+        breadcrumb="URBAN ZONES / TAMIL NADU CASE STUDIES"
+        title="Tamil Nadu Urban Zone Case Studies"
+        subtitle="Verified Smart City NMT plazas, temple-precinct pedestrianisation, and electric transit initiatives across 6 Tamil Nadu cities."
         icon={<MapPin className="h-5 w-5" />}
         ctaLabel="Compare Cities Side-by-Side"
         ctaHref="/compare"

@@ -221,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               UrbanZone
             </div>
             <div className="truncate text-[10px] font-medium uppercase tracking-[0.08em] text-slate-400">
-              UBA2806 · ETHICAL LEZ
+              UBA2806 · TAMIL NADU
             </div>
           </div>
         </Link>
@@ -348,7 +348,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ? "CONNECTED · LIVE"
             : isPartial
             ? "PARTIAL TELEMETRY"
-            : "SAMPLE FALLBACK"}
+            : "FEED UNAVAILABLE"}
         </Link>
 
         <div className="px-1 text-[10px] font-medium uppercase tracking-[0.12em] text-slate-600">
@@ -425,7 +425,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   isLive ? "text-emerald-600" : "text-amber-500"
                 )}
               />
-              {isLive ? "LIVE MONITORING" : "FALLBACK MODE"}
+              {isLive ? "LIVE MONITORING" : "FEED UNAVAILABLE"}
             </Link>
 
             <button

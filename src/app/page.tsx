@@ -53,7 +53,7 @@ export default function DashboardOverviewPage() {
   const { telemetry, health, loading } = useTelemetry();
   const [selectedMetric, setSelectedMetric] =
     useState<TelemetryMetricKey>("nitrogen_dioxide");
-  const [selectedCitySlug, setSelectedCitySlug] = useState<string>("london");
+  const [selectedCitySlug, setSelectedCitySlug] = useState<string>("chennai");
 
   const activeCity = useMemo(
     () =>
@@ -96,9 +96,9 @@ export default function DashboardOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb="URBAN ZONE OPERATIONS / OVERVIEW"
-        title="Ethical Urban Zones Overview"
-        subtitle="Real-time air quality telemetry, case-study evidence, and ethical engineering evaluation across 6 European cities."
+        breadcrumb="URBAN ZONE OPERATIONS / TAMIL NADU OVERVIEW"
+        title="Tamil Nadu Ethical Urban Zones Overview"
+        subtitle="100% real-time cloud air quality telemetry, Tamil Nadu case-study evidence, and ethical engineering evaluation across 6 cities."
         icon={<Compass className="h-5 w-5" />}
         ctaLabel="+ Ask AI Research"
         ctaHref="/ai"
@@ -107,25 +107,25 @@ export default function DashboardOverviewPage() {
       {/* Top 4 KPI Cards — Strictly matched to template */}
       <section aria-label="Key platform indicators" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          title="VERIFIED CASE STUDIES"
+          title="VERIFIED TN CASE STUDIES"
           value={CASE_STUDIES.length}
           statusLabel="VERIFIED"
-          helperText="UK & EU city programmes"
+          helperText="Chennai · CBE · MDU · TRY · SLM · TTK"
           tone="emerald"
           icon={<MapPin className="h-4 w-4" />}
         />
         <KpiCard
-          title="MEAN CITY GRID NO₂"
+          title="MEAN TN CITY GRID NO₂"
           value={avgNo2}
           unit="µg/m³"
           statusLabel={
             telemetry?.upstreamStatus === "live"
               ? "LIVE CAMS"
-              : telemetry?.upstreamStatus === "sample_fallback"
-              ? "SAMPLE FALLBACK"
+              : telemetry?.upstreamStatus === "unavailable"
+              ? "UNAVAILABLE"
               : "LOADING"
           }
-          helperText="WHO 24h guide: 25 µg/m³"
+          helperText="WHO 24h: 25 · CPCB: 80 µg/m³"
           tone="rose"
           icon={<Wind className="h-4 w-4" />}
         />
@@ -154,7 +154,7 @@ export default function DashboardOverviewPage() {
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                Urban Air Quality Trend — {activeCity?.cityName ?? "London"}
+                Urban Air Quality Trend — {activeCity?.cityName ?? "Chennai"}
               </h2>
               <p className="text-xs text-slate-500">
                 Last 24 hours ({METRIC_LABELS[selectedMetric].name}) ·{" "}
@@ -326,7 +326,7 @@ export default function DashboardOverviewPage() {
               <div className="min-w-0 flex-1 space-y-2.5">
                 {(health?.services ?? []).slice(0, 4).map((svc) => {
                   const isOk = svc.status === "online" || svc.status === "configured";
-                  const isFallback = svc.status === "fallback";
+                  const isOffline = svc.status === "offline";
                   return (
                     <div
                       key={svc.id}
@@ -338,8 +338,8 @@ export default function DashboardOverviewPage() {
                             "h-2 w-2 shrink-0 rounded-full",
                             isOk
                               ? "bg-emerald-500"
-                              : isFallback
-                              ? "bg-amber-500"
+                              : isOffline
+                              ? "bg-rose-500"
                               : "bg-slate-300"
                           )}
                         />
@@ -352,8 +352,8 @@ export default function DashboardOverviewPage() {
                           "shrink-0 text-[11px] font-semibold capitalize",
                           isOk
                             ? "text-emerald-600"
-                            : isFallback
-                            ? "text-amber-600"
+                            : isOffline
+                            ? "text-rose-600"
                             : "text-slate-400"
                         )}
                       >
@@ -405,9 +405,9 @@ export default function DashboardOverviewPage() {
               <span className="h-2 w-2 rounded-full bg-rose-500" />
               NO₂ &gt; 25 µg/m³
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-500" />
-              Sample Fallback
+              <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-rose-500" />
+              Feed Unavailable
             </span>
           </div>
 
@@ -415,7 +415,7 @@ export default function DashboardOverviewPage() {
             {CASE_STUDIES.map((cs) => {
               const tel = telemetry?.cities.find((c) => c.citySlug === cs.slug);
               const no2 = tel?.latest.nitrogen_dioxide;
-              const isSample = tel?.qualityStatus === "sample";
+              const isUnavailable = tel?.qualityStatus === "unavailable";
               const isElevated = no2 !== null && no2 !== undefined && no2 > 25;
 
               return (
@@ -437,19 +437,19 @@ export default function DashboardOverviewPage() {
                     <span
                       className={cn(
                         "h-2 w-2 rounded-full",
-                        isSample
-                          ? "bg-amber-500"
-                          : isElevated
+                        isUnavailable || no2 == null
                           ? "bg-rose-500"
+                          : isElevated
+                          ? "bg-amber-500"
                           : "bg-emerald-500"
                       )}
                     />
                     <span
                       className={cn(
-                        isSample
-                          ? "text-amber-700"
-                          : isElevated
+                        isUnavailable || no2 == null
                           ? "text-rose-600"
+                          : isElevated
+                          ? "text-amber-700"
                           : "text-emerald-700"
                       )}
                     >
@@ -464,7 +464,7 @@ export default function DashboardOverviewPage() {
                     <strong className="text-slate-700">
                       {tel?.latest.pm2_5 != null ? `${tel.latest.pm2_5} µg/m³` : "—"}
                     </strong>{" "}
-                    · {cs.country}
+                    · Tamil Nadu
                   </div>
                 </Link>
               );

@@ -11,12 +11,13 @@ export function formatUtcShort(iso: string | null | undefined): string {
   if (!iso) return "Unavailable";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "Unavailable";
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString("en-IN", {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
+    timeZone: "Asia/Kolkata",
   });
 }
 
@@ -36,7 +37,7 @@ export function qualityStatusBadgeMeta(status: DataQualityStatus): {
       };
     case "provisional":
       return {
-        label: "Live / Modelled",
+        label: "Live Cloud Feed",
         bgClass: "bg-teal-50 border-teal-200",
         textClass: "text-teal-700",
         dotClass: "bg-teal-500",
@@ -47,13 +48,6 @@ export function qualityStatusBadgeMeta(status: DataQualityStatus): {
         bgClass: "bg-sky-50 border-sky-200",
         textClass: "text-sky-700",
         dotClass: "bg-sky-500",
-      };
-    case "sample":
-      return {
-        label: "Sample Fallback",
-        bgClass: "bg-amber-50 border-amber-200",
-        textClass: "text-amber-700",
-        dotClass: "bg-amber-500",
       };
     case "stale":
       return {

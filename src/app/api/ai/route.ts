@@ -122,48 +122,77 @@ export async function POST(request: NextRequest) {
     let modelName = "";
 
     if (geminiKey) {
-      modelName = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-      providerName = "Google Gemini";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        modelName
-      )}:generateContent`;
+      const candidateModels = Array.from(
+        new Set(
+          [
+            process.env.GEMINI_MODEL?.trim(),
+            "gemini-3.5-flash-lite",
+            "gemini-flash-latest",
+            "gemini-3-flash-preview",
+            "gemini-2.5-flash",
+          ].filter((m): m is string => Boolean(m))
+        )
+      );
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: buildSystemInstruction() }],
-          },
-          contents: [{ role: "user", parts: [{ text: userMessage }] }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 1100,
-          },
-        }),
-      });
+      let lastStatus = 502;
+      for (const candidate of candidateModels) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          candidate
+        )}:generateContent`;
 
-      if (!res.ok) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": geminiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: buildSystemInstruction() }],
+            },
+            contents: [{ role: "user", parts: [{ text: userMessage }] }],
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 1100,
+            },
+          }),
+        });
+
+        lastStatus = res.status;
+        if (res.ok) {
+          const json = (await res.json()) as {
+            candidates?: Array<{
+              content?: { parts?: Array<{ text?: string }> };
+            }>;
+          };
+          answer =
+            json.candidates?.[0]?.content?.parts
+              ?.map((p) => p.text ?? "")
+              .join("")
+              .trim() || "";
+          if (answer) {
+            modelName = candidate;
+            providerName = "Google Gemini";
+            break;
+          }
+        }
+        // Try next candidate model on 404 (deprecated/unavailable) or 503 (temporary capacity spike)
+        if (res.status !== 404 && res.status !== 503) {
+          break;
+        }
+      }
+
+      if (!answer && !openAiKey) {
         return NextResponse.json(
-          { error: `AI upstream returned status ${res.status}. Please check server key and quota.` },
+          {
+            error: `AI upstream returned status ${lastStatus}. Please check server key, model name, and quota.`,
+          },
           { status: 502 }
         );
       }
+    }
 
-      const json = (await res.json()) as {
-        candidates?: Array<{
-          content?: { parts?: Array<{ text?: string }> };
-        }>;
-      };
-      answer =
-        json.candidates?.[0]?.content?.parts
-          ?.map((p) => p.text ?? "")
-          .join("")
-          .trim() || "";
-    } else if (openAiKey) {
+    if (!answer && openAiKey) {
       const baseUrl = (
         process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1"
       ).replace(/\/$/, "");

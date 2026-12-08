@@ -1,47 +1,28 @@
-# UBA2806 UrbanZone — Ethical Engineering of Car-Free & Low-Emission Urban Zones
+# UBA2806 UrbanZone — Tamil Nadu Ethical Car-Free & NMT Urban Zones
 
-A full-stack, research-grade capstone web platform investigating how cities can engineer car-free zones, pedestrian-priority streets, low-emission zones (LEZ), and ultra-low-emission zones (ULEZ) in ways that reduce environmental harm while protecting equity, accessibility, livelihoods, privacy, and democratic participation.
+A full-stack, research-grade capstone web platform investigating how Tamil Nadu cities can engineer pedestrian plazas, Non-Motorised Transport (NMT) corridors, and electric transit zones in ways that reduce environmental harm while protecting equity, vendor livelihoods, accessibility, privacy, and democratic participation.
 
-Designed for **100% Free-Tier Cloud Deployment** on **Vercel + Supabase + GitHub**, with keyless **Open-Meteo Copernicus CAMS** telemetry and optional **Google Gemini / OpenAI** grounded RAG synthesis.
+Designed for **100% Free-Tier Cloud Deployment** on **Vercel + Supabase + GitHub**, powered by **100% live cloud telemetry** (Open-Meteo Copernicus CAMS Global, Open-Meteo Weather, optional OpenAQ v3 CPCB/TNPCB CAAQMS, and Supabase Realtime observation sync — **zero static fallback numbers**).
 
 ---
 
 ## Key Capabilities
 
-- **Template-Matched Command Dashboard (`/`)**: KPI cards with sparklines, live air quality trend charts, service health ring, 6-city monitor grid, and cross-city pollutant benchmark.
-- **Live Urban Sustainability Dashboard (`/live`)**: City selector (London, Madrid, Barcelona, Oslo, Ghent, Paris), time horizon (`24h`, `72h`, `7d`), pollutant switching (`NO₂`, `PM2.5`, `PM10`, `O₃`, `European AQI`), meteorological dispersion context (temperature, wind, humidity), interactive **Leaflet + OpenStreetMap** map with accessible table alternative, and explicit data-quality provenance (`provisional` live vs `sample` fallback).
-- **Verified Case Studies (`/case-studies` & `/case-studies/[slug]`)**: Searchable, multi-facet filterable library covering London ULEZ, Madrid 360, Barcelona Superblocks, Oslo *Bilfritt byliv*, Ghent *Circulatieplan*, and Paris *Rue aux Écoles* / ZFE-m across all 14 analytical dimensions with clickable primary citations.
+- **Template-Matched Command Dashboard (`/`)**: KPI cards with sparklines, live air quality trend charts benchmarked against WHO 2021 & India CPCB NAAQS, service health ring, 6-city Tamil Nadu monitor grid, and cross-city pollutant benchmark.
+- **Live Urban Sustainability Dashboard & Map (`/live`)**: City selector (**Chennai, Coimbatore, Madurai, Tiruchirappalli, Salem, Thoothukudi**), time horizon (`24h`, `72h`, `7d`), pollutant switching (`NO₂`, `PM2.5`, `PM10`, `O₃`, `European AQI`), meteorological dispersion context, interactive **Leaflet + OpenStreetMap** map with accessible table alternative, optional live OpenAQ v3 CPCB/TNPCB station cards, and automatic Supabase `indicator_observations` upsert.
+- **Verified Tamil Nadu Case Studies (`/case-studies` & `/case-studies/[slug]`)**: Searchable, multi-facet filterable library covering Chennai (T. Nagar Pondy Bazaar & CUMTA/MTC E-Bus), Coimbatore (Race Course Model Road), Madurai (Meenakshi Temple Precinct), Tiruchirappalli (Smart Corridors & BDU CAAQMS), Salem (Model Smart Roads), and Thoothukudi (Healthy Streets) with clickable primary citations.
 - **Side-by-Side Comparison (`/compare`)**: Multi-city comparison across access rules, enforcement, who benefits, who faces burdens, disability exemptions, privacy, and causal caveats.
-- **Learn: The Challenge (`/learn`)**: Typology matrix, 8-stage Engineering Lifecycle, 10-step Ethical Decision-Making Sequence, and searchable glossary.
+- **Learn: The Challenge (`/learn`)**: Typology matrix, 8-stage Engineering Lifecycle, 10-step Ethical Decision-Making Sequence, and searchable glossary (NMT, CPCB NAAQS, TNPCB CAAQMS, CUMTA).
 - **10-Dimension Ethical Engineering Framework (`/framework`)**: Interactive rubric explorer and user-operated **Assessment Worksheet** with 1–5 scoring, confidence levels, notes, cloud/local persistence, CSV export, and printable PDF layout.
-- **Grounded AI Research Assistant (`/ai`)**: Server-side RAG pipeline (`/api/ai`) retrieving verified case-study passages and citing only matching sources from `SOURCE_REGISTRY`, with rate limiting, input validation, and graceful unconfigured mode.
+- **Grounded AI Research Assistant (`/ai`)**: Server-side RAG pipeline (`/api/ai`) retrieving verified Tamil Nadu case-study passages and citing only matching sources from `SOURCE_REGISTRY`, with rate limiting, input validation, and graceful unconfigured mode.
 - **Methodology, Source Registry & Issue Reporting (`/methodology`)**, **API & Cloud Status (`/status`)**, and **About (`/about`)**.
-
----
-
-## Project Structure
-
-```text
-├── .github/workflows/ci.yml        # GitHub Actions CI (typecheck, lint, test, build)
-├── supabase/
-│   ├── migrations/001_initial_schema.sql  # 14-table schema + RLS + Realtime
-│   └── seed.sql                    # Cities and indicator definitions
-├── src/
-│   ├── app/                        # Next.js App Router pages & /api/* serverless routes
-│   ├── components/                 # AppShell, KpiCard, PageHeader, Map, TelemetryProvider
-│   ├── data/                       # Verified case studies, source registry, 10-dimension rubric
-│   ├── lib/                        # Telemetry fetcher, RAG retrieval, Supabase client, rate limit
-│   └── types/                      # TypeScript domain contracts
-├── .env.example                    # Placeholder environment configuration
-└── vercel.json                     # Vercel security headers & runtime settings
-```
 
 ---
 
 ## Local Development Setup
 
 ### Prerequisites
-- **Node.js** 20+ (tested on Node v26.8.1)
+- **Node.js** 20+
 - **npm** 10+
 
 ### Steps
@@ -49,7 +30,7 @@ Designed for **100% Free-Tier Cloud Deployment** on **Vercel + Supabase + GitHub
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env.local` (optional — the app runs immediately without any keys using keyless Open-Meteo telemetry and local browser persistence):
+2. Copy `.env.example` to `.env.local` and add your Supabase / Gemini / OpenAQ keys (live Open-Meteo telemetry works keyless out of the box):
    ```bash
    cp .env.example .env.local
    ```
@@ -82,8 +63,9 @@ Repository: `https://github.com/insvk/UBA2806-DASHBOARD`
    - `supabase/seed.sql`
 3. Copy your **Project URL**, **anon public key**, and **service_role key** from **Project Settings → API**.
 
-### 2. AI Research Key (Optional Free Tier)
-- Create a free API key at [Google AI Studio](https://aistudio.google.com/apikey) for `GEMINI_API_KEY` (default model: `gemini-2.5-flash`), or use an OpenAI-compatible key (`OPENAI_API_KEY`).
+### 2. AI & Ground Station Keys (Optional Free Tier)
+- **Gemini AI**: Free key at [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`).
+- **OpenAQ v3 (CPCB / TNPCB Physical Stations)**: Free key at [explore.openaq.org/register](https://explore.openaq.org/register) (`OPENAQ_API_KEY`).
 - Never prefix private keys with `NEXT_PUBLIC_`.
 
 ### 3. Vercel (Free Tier Hosting)
@@ -94,12 +76,12 @@ Repository: `https://github.com/insvk/UBA2806-DASHBOARD`
    - `SUPABASE_SERVICE_ROLE_KEY` (Server-side only)
    - `GEMINI_API_KEY` (Server-side only)
    - `OPENAQ_API_KEY` (Optional)
-3. Deploy! Vercel automatically builds Next.js and exposes `/api/telemetry`, `/api/ai`, `/api/assessments`, `/api/issues`, and `/api/health`.
+3. Deploy!
 
 ---
 
 ## API & Data Provenance Notes
 
-- **Open-Meteo Air Quality & Weather APIs**: Keyless educational/non-commercial access to Copernicus CAMS surface-grid (~10 m) hourly `NO₂`, `PM2.5`, `PM10`, `O₃`, and `european_aqi`, plus temperature, wind speed, and relative humidity. Marked `provisional` (urban background grid, not kerbside sensors). If upstream is unreachable, a deterministic `sample` fallback is displayed with explicit warning banners.
-- **OpenAQ v3 API**: Supported via server-side `OPENAQ_API_KEY` when provided.
+- **Open-Meteo Air Quality & Weather APIs**: Keyless real-time access to Copernicus CAMS Global surface-grid (~10 m) hourly `NO₂`, `PM2.5`, `PM10`, `O₃`, and `european_aqi` for Tamil Nadu coordinates, plus temperature, wind speed, and relative humidity. If upstream is unreachable, readings are honestly marked `unavailable` (`null`) — **no static fallback numbers are substituted**.
+- **OpenAQ v3 API**: Optional server-side `OPENAQ_API_KEY` streams live physical **CPCB / TNPCB CAAQMS** ground stations across Tamil Nadu.
 - **Disclaimer**: Educational capstone decision-support resource—not an official city monitoring authority, legal compliance tool, or medical guidance system.

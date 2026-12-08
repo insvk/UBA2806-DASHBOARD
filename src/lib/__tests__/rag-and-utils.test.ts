@@ -7,23 +7,25 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { assessmentToCsv, qualityStatusBadgeMeta } from "@/lib/utils";
 import type { DataQualityStatus, EthicalAssessmentRecord } from "@/types/urban-zone";
 
-describe("Research & Source Provenance Integrity", () => {
-  it("contains all 6 required European case studies with valid coordinates", () => {
+describe("Tamil Nadu Research & Source Provenance Integrity", () => {
+  it("contains all 6 Tamil Nadu urban zone case studies with valid coordinates", () => {
     const slugs = CASE_STUDIES.map((c) => c.slug);
     expect(slugs).toEqual(
       expect.arrayContaining([
-        "london",
-        "madrid",
-        "barcelona",
-        "oslo",
-        "ghent",
-        "paris",
+        "chennai",
+        "coimbatore",
+        "madurai",
+        "trichy",
+        "salem",
+        "thoothukudi",
       ])
     );
 
     for (const cs of CASE_STUDIES) {
-      expect(cs.coordinates.latitude).toBeGreaterThan(-90);
-      expect(cs.coordinates.latitude).toBeLessThan(90);
+      expect(cs.coordinates.latitude).toBeGreaterThan(7);
+      expect(cs.coordinates.latitude).toBeLessThan(15);
+      expect(cs.coordinates.longitude).toBeGreaterThan(75);
+      expect(cs.coordinates.longitude).toBeLessThan(82);
       expect(cs.monitoringPoints.length).toBeGreaterThan(0);
       for (const sid of cs.sourceIds) {
         expect(SOURCE_MAP[sid]).toBeDefined();
@@ -49,21 +51,22 @@ describe("Research & Source Provenance Integrity", () => {
   });
 });
 
-describe("Grounded RAG Retrieval", () => {
-  it("retrieves London ULEZ context and official TfL/GLA citations", () => {
+describe("Grounded RAG Retrieval (Tamil Nadu)", () => {
+  it("retrieves Chennai Pondy Bazaar context and official GCC/ITDP citations", () => {
     const res = retrieveGroundedContext(
-      "What were the NO2 impacts and affordability burdens of London ULEZ?",
-      "london"
+      "What are the vendor livelihood and accessibility features of Chennai Pondy Bazaar?",
+      "chennai"
     );
     expect(res.passages.length).toBeGreaterThan(0);
-    expect(res.passages[0].id).toContain("london");
+    expect(res.passages[0].id).toContain("chennai");
     const citedIds = res.citations.map((c) => c.sourceId);
-    expect(citedIds).toContain("tfl-ulez-2023-2024");
+    expect(citedIds).toContain("pondy-bazaar-plaza-2019");
   });
 
-  it("includes WHO 2021 guideline citation when pollutant thresholds are queried", () => {
-    const res = retrieveGroundedContext("What is the WHO guideline for NO2 and PM2.5?");
+  it("includes CPCB NAAQS and WHO 2021 citations when pollutant thresholds are queried", () => {
+    const res = retrieveGroundedContext("Compare CPCB NAAQS and WHO 2021 limits for PM2.5 and NO2");
     const citedIds = res.citations.map((c) => c.sourceId);
+    expect(citedIds).toContain("cpcb-naaqs-tnpcb");
     expect(citedIds).toContain("who-aqg-2021");
   });
 });
@@ -72,10 +75,10 @@ describe("Assessment CSV Export & Quality Status", () => {
   it("exports all 10 ethical dimensions and includes non-certification header", () => {
     const record: EthicalAssessmentRecord = {
       id: "test-1",
-      title: 'Test "Ghent" Assessment',
-      citySlug: "ghent",
-      policyContext: "Sector circulation test",
-      assessorLabel: "Capstone Team",
+      title: 'Test "Madurai" Assessment',
+      citySlug: "madurai",
+      policyContext: "Meenakshi temple precinct NMT evaluation",
+      assessorLabel: "UBA2806 Team",
       overallAverage: 4.0,
       createdAt: "2026-12-08T16:00:00Z",
       storageMode: "local",
@@ -89,17 +92,16 @@ describe("Assessment CSV Export & Quality Status", () => {
 
     const csv = assessmentToCsv(record);
     const lines = csv.split("\n");
-    expect(lines).toHaveLength(11); // 1 header + 10 dimensions
+    expect(lines).toHaveLength(11);
     expect(lines[0]).toContain("Structured Judgement — Not Certification");
-    expect(lines[1]).toContain('Test ""Ghent"" Assessment');
+    expect(lines[1]).toContain('Test ""Madurai"" Assessment');
   });
 
-  it("maps every DataQualityStatus to an accessible label", () => {
+  it("maps every DataQualityStatus to an accessible label without fake sample fallback", () => {
     const statuses: DataQualityStatus[] = [
       "verified",
       "provisional",
       "estimated",
-      "sample",
       "stale",
       "unavailable",
     ];

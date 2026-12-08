@@ -66,7 +66,7 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
             fillOpacity: 0.08,
           })
           .bindPopup(
-            `<strong>Illustrative Conceptual Focus (${study.city})</strong><br/>Radius: ~${study.conceptualZoneRadiusKm} km<br/><em>Not an official legal boundary polygon.</em>`
+            `<strong>Illustrative Corridor Focus (${study.city}, Tamil Nadu)</strong><br/>Radius: ~${study.conceptualZoneRadiusKm} km<br/><em>Not an official legal boundary polygon.</em>`
           )
           .addTo(group);
       }
@@ -76,11 +76,11 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
           const no2Text =
             telemetry?.latest.nitrogen_dioxide != null
               ? `${telemetry.latest.nitrogen_dioxide} µg/m³`
-              : "Data unavailable";
+              : "Unavailable";
           const pm25Text =
             telemetry?.latest.pm2_5 != null
               ? `${telemetry.latest.pm2_5} µg/m³`
-              : "Data unavailable";
+              : "Unavailable";
 
           leaflet
             .circleMarker([pt.latitude, pt.longitude], {
@@ -88,19 +88,21 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
               color: "#0f172a",
               weight: 2,
               fillColor:
-                telemetry?.qualityStatus === "sample" ? "#f59e0b" : "#10b981",
+                telemetry?.qualityStatus === "unavailable"
+                  ? "#f43f5e"
+                  : "#10b981",
               fillOpacity: 0.9,
             })
             .bindPopup(
-              `<div style="min-width:200px">
+              `<div style="min-width:210px">
                 <strong>${pt.name}</strong><br/>
-                <span style="color:#475569;font-size:11px;">Type: ${pt.stationType.replace(/_/g, " ")}</span><br/>
+                <span style="color:#475569;font-size:11px;">Type: ${pt.stationType.replace(/_/g, " ").toUpperCase()}</span><br/>
                 <hr style="margin:6px 0;border-color:#e2e8f0"/>
-                <div>City Grid NO₂: <strong>${no2Text}</strong></div>
-                <div>City Grid PM2.5: <strong>${pm25Text}</strong></div>
+                <div>Live Grid NO₂: <strong>${no2Text}</strong></div>
+                <div>Live Grid PM2.5: <strong>${pm25Text}</strong></div>
                 <div style="font-size:11px;color:#64748b;margin-top:4px;">
-                  Source: ${telemetry?.providerName ?? "Case Reference"}<br/>
-                  Observed: ${formatUtcShort(telemetry?.observedAt)}
+                  Source: ${telemetry?.providerName ?? "Live Cloud Feed"}<br/>
+                  Observed (IST): ${formatUtcShort(telemetry?.observedAt)}
                 </div>
                 <div style="font-size:11px;color:#475569;margin-top:4px;">${pt.notes}</div>
               </div>`
@@ -136,7 +138,7 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
               onChange={(e) => setShowStations(e.target.checked)}
               className="accent-emerald-600"
             />
-            Reference Coordinates ({study.monitoringPoints.length})
+            CAAQMS &amp; Reference Points ({study.monitoringPoints.length})
           </label>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
             <input
@@ -145,7 +147,7 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
               onChange={(e) => setShowConceptualScope(e.target.checked)}
               className="accent-emerald-600"
             />
-            Conceptual Scope Circle (Illustrative)
+            Conceptual Corridor Circle (Illustrative)
           </label>
         </div>
 
@@ -166,14 +168,14 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
       <div className="overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full text-left text-xs">
           <caption className="sr-only">
-            Accessible reference table of {study.city} monitoring coordinates and telemetry context
+            Accessible reference table of {study.city} monitoring coordinates and live telemetry context
           </caption>
           <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
             <tr>
-              <th className="px-3 py-2.5">Reference Point</th>
+              <th className="px-3 py-2.5">Reference / CAAQMS Point</th>
               <th className="px-3 py-2.5">Classification</th>
               <th className="px-3 py-2.5">Coordinates</th>
-              <th className="px-3 py-2.5">City Grid NO₂</th>
+              <th className="px-3 py-2.5">Live Grid NO₂</th>
               <th className="px-3 py-2.5">Context Notes</th>
             </tr>
           </thead>
@@ -183,7 +185,7 @@ export function UrbanZoneMap({ study, telemetry }: UrbanZoneMapProps) {
                 <td className="px-3 py-2.5 font-semibold text-slate-900">
                   {pt.name}
                 </td>
-                <td className="px-3 py-2.5 text-slate-600">
+                <td className="px-3 py-2.5 uppercase text-slate-600">
                   {pt.stationType.replace(/_/g, " ")}
                 </td>
                 <td className="px-3 py-2.5 font-mono text-slate-600">

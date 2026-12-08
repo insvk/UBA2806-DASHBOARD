@@ -57,17 +57,17 @@ export function PageHeader({
                 ? "border-emerald-200 bg-white text-emerald-700"
                 : isPartial
                 ? "border-teal-200 bg-white text-teal-700"
-                : "border-amber-200 bg-amber-50 text-amber-800"
+                : "border-rose-200 bg-rose-50 text-rose-800"
             )}
           >
             <span
               className={cn(
                 "h-2 w-2 rounded-full",
-                isLive ? "bg-emerald-500" : isPartial ? "bg-teal-500" : "bg-amber-500"
+                isLive ? "bg-emerald-500" : isPartial ? "bg-teal-500" : "bg-rose-500"
               )}
               aria-hidden="true"
             />
-            {isLive ? "LIVE DATA" : isPartial ? "PARTIAL LIVE" : "SAMPLE FALLBACK"}
+            {isLive ? "LIVE CLOUD DATA" : isPartial ? "PARTIAL LIVE" : "FEED UNAVAILABLE"}
           </span>
 
           {onCtaClick ? (

@@ -34,7 +34,7 @@ function defaultScores(): AssessmentDimensionScore[] {
 
 function FrameworkContent() {
   const searchParams = useSearchParams();
-  const initialCity = searchParams.get("city") ?? "london";
+  const initialCity = searchParams.get("city") ?? "chennai";
 
   const [activeTab, setActiveTab] = useState<"worksheet" | "guide">(
     "worksheet"

@@ -96,16 +96,13 @@ export default function MethodologySourcesPage() {
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-700">
             <li>
-              <strong>Typological Diversity:</strong> Covers cordon ULEZ pricing (London), label-based LEZ (Madrid), physical 3x3 superblocks (Barcelona), parking-removal livability (Oslo), sector circulation topology (Ghent), and child-focused school street closures (Paris).
+              <strong>Tamil Nadu Urban Coverage:</strong> Focuses on six major Tamil Nadu municipal corporations—Chennai (Pondy Bazaar &amp; CUMTA/MTC e-buses), Coimbatore (Race Course Model Road), Madurai (Meenakshi Temple Precinct), Tiruchirappalli (Smart Corridors &amp; Bharathidasan University CAAQMS), Salem (Model Smart Roads), and Thoothukudi (Healthy Streets).
             </li>
             <li>
-              <strong>Source Hierarchy:</strong> Prioritizes primary municipal evaluations (TfL, Stad Gent, Oslo Kommune, Ajuntament de Barcelona, Airparif) and peer-reviewed studies (ISGlobal, BCNUEJ) over secondary commentary.
+              <strong>Source Hierarchy:</strong> Prioritizes official municipal &amp; state policy documents (GCC, CCMC, TN EV Policy 2023, Smart Cities Mission, CPCB/TNPCB, ITDP India) and WHO 2021 guidelines.
             </li>
             <li>
-              <strong>Causal Honesty:</strong> Separates modelled counterfactual claims from raw ambient readings and documents meteorological dispersion and fleet-turnover confounders.
-            </li>
-            <li>
-              <strong>Coverage Gaps:</strong> Real-time hourly telemetry uses Open-Meteo Copernicus CAMS surface-grid models (~10 m urban background) rather than kerbside roadside sensors unless an optional OpenAQ v3 key is configured.
+              <strong>Zero Static Telemetry:</strong> Real-time hourly readings stream exclusively from live Open-Meteo Copernicus CAMS Global, Open-Meteo Weather, and optional OpenAQ v3 CPCB/TNPCB feeds—displaying Unavailable rather than synthetic sample numbers if an upstream fails.
             </li>
           </ul>
         </div>
@@ -121,37 +118,31 @@ export default function MethodologySourcesPage() {
             <div className="flex items-center justify-between gap-3">
               <DataQualityBadge status="verified" />
               <span className="flex-1 text-slate-600">
-                Published in official city/agency reports or peer-reviewed literature.
+                Published in official Tamil Nadu municipal, CPCB/TNPCB, or WHO/ITDP reports.
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <DataQualityBadge status="provisional" />
               <span className="flex-1 text-slate-600">
-                Live operational feed or CAMS surface model awaiting post-hoc audit.
+                100% live cloud telemetry feed (Open-Meteo CAMS / OpenAQ v3) streamed in real time.
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <DataQualityBadge status="estimated" />
               <span className="flex-1 text-slate-600">
-                Scenario or Health Impact Assessment (HIA) projection (e.g., ISGlobal 503-superblock model).
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <DataQualityBadge status="sample" />
-              <span className="flex-1 text-slate-600">
-                Static illustrative baseline shown ONLY when live upstream APIs fail.
+                Modelled or scenario policy target (e.g., TN EV Policy 2030 targets).
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <DataQualityBadge status="stale" />
               <span className="flex-1 text-slate-600">
-                Cached observation older than the expected refresh window.
+                Cached live observation older than the expected refresh window.
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <DataQualityBadge status="unavailable" />
               <span className="flex-1 text-slate-600">
-                No reliable dataset exists—never silently replaced with zero.
+                Live upstream unreachable or dataset missing—never silently filled with static or zero numbers.
               </span>
             </div>
           </div>
@@ -262,7 +253,7 @@ export default function MethodologySourcesPage() {
               minLength={2}
               value={targetSection}
               onChange={(e) => setTargetSection(e.target.value)}
-              placeholder="e.g., Madrid 360 Timeline or Live Map"
+              placeholder="e.g., Pondy Bazaar Timeline or Madurai Live Map"
               className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900"
             />
           </div>

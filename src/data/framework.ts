@@ -7,34 +7,33 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Environmental Effectiveness",
     shortTitle: "Environmental",
     summary:
-      "Evaluates whether the zone measurably reduces harmful pollutants (NO₂, PM2.5, PM10), greenhouse gases, and noise without merely displacing emissions onto adjacent lower-income corridors.",
+      "Evaluates whether the urban zone measurably reduces harmful pollutants (NO₂, PM2.5, PM10), greenhouse gases, and noise without merely displacing emissions onto adjacent lower-income wards.",
     whatToEvaluate: [
-      "Net reduction in NO₂, PM2.5, PM10, and traffic noise inside and immediately outside the zone boundary.",
+      "Net reduction in NO₂, PM2.5, PM10, and traffic noise inside and immediately outside the corridor.",
       "Boundary displacement ('spillover') onto peripheral ring roads and neighbouring residential streets.",
-      "Distinction between tailpipe exhaust reductions and non-exhaust wear (brakes, tyres, road dust).",
+      "Comparison against both India CPCB NAAQS (PM2.5 60 µg/m³, NO₂ 80 µg/m³ 24h) and stricter WHO 2021 guidelines.",
     ],
     decisionQuestions: [
-      "Are perimeter monitoring stations included alongside interior stations?",
-      "Could vehicle rerouting increase congestion and idling in adjacent neighbourhoods?",
-      "How does the policy account for heavier electric vehicles' tyre and brake particulate emissions?",
+      "Are industrial/freight corridors (e.g., North Chennai Manali, SIDCO Coimbatore) monitored alongside flagship commercial plazas?",
+      "Could vehicle rerouting increase idling and congestion on parallel residential streets?",
+      "Does fleet electrification account for grid electricity mix and non-exhaust tyre/brake dust?",
     ],
     evidenceToCollect: [
-      "Multi-year pre/post NO₂ and PM2.5 time series from reference stations inside and outside the cordon.",
-      "Traffic volume counts on boundary arterial roads.",
-      "Weather-normalized trend models separating meteorological dispersion from policy impact.",
+      "Continuous TNPCB/CPCB CAAQMS time series inside and outside the zone.",
+      "Traffic volume counts on parallel bypass and feeder streets.",
+      "Meteorological normalization (wind speed, monsoon washout vs winter inversion).",
     ],
     failureModes: [
-      "Publishing only interior street measurements while ignoring a spike on perimeter ring roads.",
-      "Attributing region-wide fleet turnover or weather shifts solely to a local zone.",
+      "Claiming citywide air-quality success from a single green campus or affluent park monitor.",
+      "Mistaking coastal wind dispersion for permanent emissions reduction.",
     ],
     engineeringSafeguards: [
-      "Deploy paired interior + perimeter monitoring stations before launch.",
-      "Publish counterfactual or control-site comparisons alongside raw station trends.",
+      "Pair flagship NMT plazas with kerbside passive samplers and industrial-corridor CAAQMS tracking.",
+      "Report both CPCB NAAQS and WHO 2021 benchmarks transparently.",
     ],
     exampleIndicators: [
-      "Roadside NO₂ change vs control stations (µg/m³)",
-      "Perimeter arterial AADT (Annual Average Daily Traffic)",
-      "Share of monitoring sites exceeding WHO 2021 guidelines",
+      "Roadside NO₂ & PM2.5 (µg/m³) inside vs perimeter streets",
+      "Share of hours exceeding WHO 2021 24h guidelines",
     ],
   },
   {
@@ -43,31 +42,30 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Distributional Fairness & Environmental Justice",
     shortTitle: "Fairness",
     summary:
-      "Examines who captures clean-air benefits and public-space upgrades versus who bears compliance costs, longer detours, or displaced traffic.",
+      "Examines who receives clean, shaded, walkable streets versus who continues to absorb heavy diesel freight, industrial dust, or displacement.",
     whatToEvaluate: [
-      "Socioeconomic and demographic profile of residents inside the zone versus on boundary corridors.",
-      "Whether wealthier central districts receive pedestrian plazas while lower-income outer areas absorb rerouted freight.",
-      "Green gentrification and commercial rent pressure following streetscape upgrades.",
+      "Geographic equity between affluent commercial centres (e.g., T. Nagar, Race Course) and industrial/working-class wards.",
+      "Inclusion of informal street vendors, daily-wage commuters, and bus riders.",
+      "Commercial rent escalation following Smart City street beautification.",
     ],
     decisionQuestions: [
-      "Do lower-income households own a disproportionate share of non-compliant older vehicles?",
-      "Are clean-air investments paired with anti-displacement and affordable housing policies?",
+      "Are lower-income residential wards receiving equal footpath and bus-shelter quality as flagship Smart City districts?",
+      "Are street vendors given secure demarcated stalls rather than evicted?",
     ],
     evidenceToCollect: [
-      "Census/deprivation overlay with pollution reduction maps and traffic displacement data.",
-      "Vehicle compliance rates disaggregated by household income or postcode.",
+      "Ward-level NMT budget share and pollution exposure overlay.",
+      "Street-vendor enumeration and post-project livelihood retention surveys.",
     ],
     failureModes: [
-      "Regressive flat daily charges that penalize shift workers who lack overnight transit.",
-      "Creating 'green enclaves' in affluent historic centres while worsening air on outer ring roads.",
+      "Creating isolated 'showcase plazas' in affluent wards while outer neighbourhoods lack basic footpaths.",
     ],
     engineeringSafeguards: [
-      "Means-tested scrappage/retrofit grants before enforcement begins.",
-      "Prioritize school streets and high-pollution deprived wards first (as in Paris Rue aux Écoles).",
+      "Enforce citywide NMT budget floors (such as Chennai's 60% NMT policy target) across all zones.",
+      "Incorporate formal vendor zones directly into street cross-sections (as in Pondy Bazaar).",
     ],
     exampleIndicators: [
-      "NO₂ reduction across income deciles",
-      "Grant uptake rate among low-income vehicle owners",
+      "Footpath & shade coverage across low-income vs high-income wards",
+      "Vendor retention rate post-pedestrianisation (%)",
     ],
   },
   {
@@ -76,29 +74,29 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Affordability & Economic Impact",
     shortTitle: "Affordability",
     summary:
-      "Assesses financial impacts on low-income commuters, small tradespeople, care workers, and independent retailers reliant on kerbside logistics.",
+      "Assesses financial impacts on street hawkers, small retail traders, auto-rickshaw drivers, and bus-dependent commuters.",
     whatToEvaluate: [
-      "Compliance cost relative to local median wages and small-business margins.",
-      "Impact on retail footfall, delivery costs, and night-shift/care-worker commutes.",
+      "Impact of parking reorganization on independent shops versus pedestrian footfall gains.",
+      "Bus fare affordability and MTC/STU electric bus subsidy sustainability.",
     ],
     decisionQuestions: [
-      "Can small traders and sole-proprietor vans access interest-free upgrade loans or cargo-bike subsidies?",
-      "Are daily charges capped or phased for essential workers?",
+      "Do small traders have timed loading bays or micro-freight carts for stock deliveries?",
+      "Are EV transition costs absorbed without pricing out daily-wage bus commuters?",
     ],
     evidenceToCollect: [
-      "Independent retail turnover and footfall counts (not merely vocal survey anecdotes).",
-      "Cost-of-compliance modeling across van, taxi, and commuter cohorts.",
+      "Pedestrian footfall and retail turnover surveys pre/post pedestrianisation.",
+      "Public transit fare-to-wage affordability ratios.",
     ],
     failureModes: [
-      "Sudden fines without transition grace periods, forcing small businesses to absorb unbudgeted debt.",
+      "Sudden vehicle bans or high parking fees without off-street bays and last-mile cargo support.",
     ],
     engineeringSafeguards: [
-      "Phased warning-letter periods (6–12 months) prior to financial penalties.",
-      "Dedicated micro-hubs and shared electric cargo-bike fleets for last-mile deliveries.",
+      "Provide timed morning/night goods loading windows and organized off-street parking bays.",
+      "Invest in zero-emission public buses (TN EV Policy 2023) before restricting private commuters.",
     ],
     exampleIndicators: [
-      "Scrappage fund utilization (%)",
-      "Local retail vacancy and pedestrian footfall index",
+      "Pedestrian footfall change (%)",
+      "Transit affordability index for minimum-wage commuters",
     ],
   },
   {
@@ -107,30 +105,29 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Disability Access & Universal Design",
     shortTitle: "Accessibility",
     summary:
-      "Ensures car-free and low-emission rules never exclude disabled people, older adults, or patients who require door-to-door motorized access or accessible street geometry.",
+      "Ensures pedestrian plazas and transit corridors are truly navigable by wheelchair users, blind/low-vision residents, older adults, and patients.",
     whatToEvaluate: [
-      "Automatic or frictionless exemptions for disabled parking badge holders and medical transport.",
-      "Physical street design: tactile paving, step-free kerbs, resting benches, and safe separation between pedestrians and fast e-bikes/scooters.",
+      "Continuous tactile paving, slip-resistant surfaces (crucial in coastal/monsoon Tamil Nadu), and step-free kerb ramps.",
+      "Last-mile mobility assistance such as Pondy Bazaar's battery-operated shuttle carts.",
+      "Prevention of two-wheeler and vendor encroachments blocking tactile paths.",
     ],
     decisionQuestions: [
-      "Do disabled residents have to register every trip in advance, or is access seamless?",
-      "Does removing cars inadvertently introduce high-speed cycle clutter across blind or mobility-impaired pathways?",
+      "Are bollards spaced to block two-wheelers while allowing wheelchairs and strollers smoothly?",
+      "Is shaded resting seating available every 50–100 m in 40°C+ summer heat?",
     ],
     evidenceToCollect: [
-      "Co-design audit logs with local disability advocacy organisations.",
-      "Accessible bay count before and after parking removal.",
+      "Accessibility audits conducted jointly with disability rights advocates.",
+      "Footpath clear-width measurements (≥1.8 m minimum unobstructed).",
     ],
     failureModes: [
-      "Shared-space plazas without tactile kerbs that disorient blind and low-vision pedestrians.",
-      "Complex online-only exemption portals that fail elderly or digitally excluded users.",
+      "Designing wide footpaths that quickly fill with parked two-wheelers, transformers, or broken slabs.",
     ],
     engineeringSafeguards: [
-      "Preserve or increase dedicated accessible parking bays (e.g., Oslo Bilfritt byliv).",
-      "Provide phone, postal, and in-person exemption registration alongside digital portals.",
+      "Underground utility ducts (preventing open cables/boxes on footpaths), anti-slip paving, and battery shuttle carts.",
     ],
     exampleIndicators: [
-      "Accessible bays per 100m of zone street",
-      "Exemption approval turnaround time & offline support availability",
+      "Unobstructed footpath width ≥ 1.8 m (%)",
+      "Shaded resting benches & accessible shuttle availability",
     ],
   },
   {
@@ -139,29 +136,28 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Public Participation & Procedural Justice",
     shortTitle: "Participation",
     summary:
-      "Measures whether affected residents, workers, disabled groups, and youths had genuine voice in shaping rules rather than post-hoc consultation.",
+      "Measures whether local traders, street vendors, women, disabled citizens, and bus commuters co-designed the street transformation.",
     whatToEvaluate: [
-      "Early-stage co-design versus performative tick-box surveys.",
-      "Representation of non-driving commuters, renters, night workers, and peripheral communities.",
+      "Pre-implementation shopper/trader surveys and Tamil/multilingual ward consultations.",
+      "Transparent grievance resolution for utility disruptions during construction.",
     ],
     decisionQuestions: [
-      "Who was excluded from consultation meetings (e.g., due to timing, language, or digital-only access)?",
-      "Which concrete design changes resulted from public feedback?",
+      "Were street vendors, auto unions, and disability groups included in street-layout workshops?",
+      "Did construction delays disproportionately hurt small shops without communication?",
     ],
     evidenceToCollect: [
-      "Published consultation response matrices showing feedback -> design modification.",
-      "Demographic breakdown of consultation respondents vs city population.",
+      "Published public-engagement reports (e.g., Pondy Bazaar shopper & vendor surveys).",
+      "Design changes traceable to local feedback.",
     ],
     failureModes: [
-      "Abrupt overnight rollouts without advance notice or stakeholder workshops, triggering political backlash.",
+      "Top-down Smart City tenders finalized without trader or commuter consultation.",
     ],
     engineeringSafeguards: [
-      "Citizens' assemblies or neighbourhood co-design labs with funded translation and childcare.",
-      "Reversible tactical urbanism pilots before permanent civil works.",
+      "Run tactical weekend pilots with paint and barricades before permanent stone paving.",
     ],
     exampleIndicators: [
-      "Number of design amendments traced to public consultation",
-      "Multilingual and offline consultation reach (%)",
+      "Stakeholder consultation count across wards",
+      "Public support & satisfaction scores pre/post launch",
     ],
   },
   {
@@ -170,29 +166,27 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Privacy, Surveillance & Data Governance",
     shortTitle: "Privacy",
     summary:
-      "Scrutinizes Automatic Number Plate Recognition (ANPR) cameras, smart sensors, and mobility tracking for purpose limitation, retention limits, and function creep.",
+      "Evaluates whether enforcement relies on privacy-respecting physical geometry (bollards, wide kerbs) versus pervasive ANPR/CCTV tracking.",
     whatToEvaluate: [
-      "Camera density, retention duration for compliant vehicles, and data-sharing boundaries with police or third parties.",
-      "Use of non-identifying aggregate counters vs persistent vehicle/device tracking.",
+      "Presence of Automated Number Plate Recognition (ANPR) or Smart City CCTV facial/plate analytics.",
+      "Data retention policies, purpose limitation, and open non-personal environmental telemetry.",
     ],
     decisionQuestions: [
-      "Are compliant plate reads deleted immediately at the edge rather than stored in central databases?",
-      "Is there an independent Data Protection Impact Assessment (DPIA) published openly?",
+      "Can physical bollards and raised kerbs enforce pedestrian priority without storing every citizen's travel history?",
+      "Are Smart City Command Centre camera retention rules published openly?",
     ],
     evidenceToCollect: [
-      "Published DPIA, camera placement map, and statutory retention schedules.",
-      "Independent audit of ANPR edge-deletion guarantees.",
+      "Published Smart City CCTV/ANPR data governance and purge schedules.",
     ],
     failureModes: [
-      "Indefinite storage of innocent citizens' movement logs enabling warrantless surveillance or mission creep.",
+      "Installing mass tracking cameras under a 'green zone' label without retention limits.",
     ],
     engineeringSafeguards: [
-      "Edge hashing/immediate purge of compliant plates within seconds.",
-      "Physical modal filters (bollards/planters/sector loops as in Ghent) where camera enforcement isn't necessary.",
+      "Prefer self-enforcing street geometry (bollards, raised tables, wide stone walkways) for NMT zones.",
     ],
     exampleIndicators: [
-      "Maximum retention hours for compliant plate captures",
-      "Published DPIA & third-party access audit frequency",
+      "Physical vs camera enforcement ratio",
+      "Published camera data retention policy (Yes/No)",
     ],
   },
   {
@@ -201,28 +195,27 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Transparency, Accountability & Appeal Rights",
     shortTitle: "Transparency",
     summary:
-      "Assesses clarity of boundary signage, availability of open raw data, and fairness of penalty appeal mechanisms.",
+      "Assesses open publication of TNPCB/CPCB monitoring data, Smart City project budgets, and fair appeal mechanisms for fines or vending disputes.",
     whatToEvaluate: [
-      "Legibility of zone entry signs and clear digital plate-checker tools.",
-      "Accessible, timely, independent appeals for camera misreads, signage confusion, or medical emergencies.",
+      "Public accessibility of real-time CAAQMS boards and open APIs.",
+      "Clear signage for timed delivery zones and off-street parking rules.",
     ],
     decisionQuestions: [
-      "Are raw hourly monitoring data and evaluation methodologies published openly?",
-      "What percentage of contested Penalty Charge Notices (PCNs) are upheld vs overturned?",
+      "Are pre/post air-quality and pedestrian safety datasets published in open machine-readable formats?",
+      "Do citizens and vendors have an accessible local grievance redressal channel?",
     ],
     evidenceToCollect: [
-      "Appeal overturn rates, average resolution days, and open-data API uptime.",
+      "CAAQMS uptime %, open-data availability, and municipal grievance resolution timelines.",
     ],
     failureModes: [
-      "Confusing boundary signage creating 'fine traps' without warning grace periods.",
+      "Disconnected LED air-quality display boards or unpublished post-project impact audits.",
     ],
     engineeringSafeguards: [
-      "First-offence warning notices for out-of-area visitors and clear multi-channel appeal routes.",
-      "Independent ombudsman oversight and open publication of annual fine revenue allocation.",
+      "Publish hourly station data via open feeds and fund independent university audits (e.g., Bharathidasan University TNPCB model).",
     ],
     exampleIndicators: [
-      "First-time warning notice policy (Yes/No)",
-      "PCN appeal turnaround time (days)",
+      "CAAQMS station uptime (%)",
+      "Published independent post-implementation audit (Yes/No)",
     ],
   },
   {
@@ -231,30 +224,28 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Safety & Public-Space Quality",
     shortTitle: "Safety & Space",
     summary:
-      "Evaluates road-injury reductions, emergency-vehicle response times, lighting, and whether reclaimed streets become inclusive civic spaces.",
+      "Evaluates pedestrian/cyclist injury reductions, night lighting for women's safety, emergency fire/ambulance access, and extreme-heat resilience.",
     whatToEvaluate: [
-      "Killed or Seriously Injured (KSI) collision trends for pedestrians and cyclists.",
-      "Emergency services (ambulance, fire) routing through retractable bollards or bus gates.",
-      "Night-time lighting, passive surveillance, and heat-island shading.",
+      "Road crash and fatality reductions at redesigned junctions (e.g., Kovai Junction Transformation).",
+      "Tree canopy, shading, drinking water, and LED lighting in Tamil Nadu's tropical heat.",
     ],
     decisionQuestions: [
-      "Do retractable bollards or sector loops preserve or improve fire/ambulance response times?",
-      "Are newly pedestrianized streets safe and welcoming for women, children, and older people after dark?",
+      "Can fire tenders and ambulances enter pedestrian plazas rapidly via removable/retractable bollards?",
+      "Are walkways safe, bright, and welcoming for women and seniors after dark?",
     ],
     evidenceToCollect: [
-      "Police collision logs pre/post implementation.",
-      "Fire and ambulance dispatch travel-time logs.",
+      "Traffic police pedestrian collision records pre/post redesign.",
+      "Surface temperature & shade canopy measurements.",
     ],
     failureModes: [
-      "Pedestrian-cyclist/e-scooter conflicts in narrow shared zones without speed calming.",
+      "Unshaded granite plazas that radiate intense afternoon heat, deterring daytime walking.",
     ],
     engineeringSafeguards: [
-      "Standardized emergency transponder/ANPR bollard access tested jointly with fire/EMS.",
-      "10 km/h design speed chicanes, greenery, and accessible seating.",
+      "Pair stone walkways with dense native shade trees, cool-surface coatings, and emergency-width clear lanes (≥3.5 m).",
     ],
     exampleIndicators: [
-      "Pedestrian & cyclist KSI rate per million trips",
-      "Emergency response time delta inside zone (seconds)",
+      "Pedestrian injury rate pre/post junction upgrade",
+      "Shaded walkway percentage (%)",
     ],
   },
   {
@@ -263,27 +254,27 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Transport Alternatives & Service Reliability",
     shortTitle: "Alternatives",
     summary:
-      "Checks whether reliable, frequent, affordable, and step-free public transit and safe active-travel networks exist BEFORE car restrictions bite.",
+      "Checks whether high-frequency buses (MTC/TNSTC), suburban rail, metro, and safe feeder walks exist so citizens are not trapped by vehicle restrictions.",
     whatToEvaluate: [
-      "Bus/rail frequency, step-free station coverage, and park-and-ride capacity on zone edges.",
-      "Continuous protected cycling network connecting outer suburbs, not just central tourists.",
+      "Electric bus fleet frequency, reliable headways, and unified CUMTA ticketing/routing.",
+      "Seamless walking transfer between bus stands, railway stations, and commercial plazas.",
     ],
     decisionQuestions: [
-      "Can residents outside the ring reach jobs inside the zone reliably during early/late shifts without a car?",
-      "Did bus capacity expand alongside car restrictions?",
+      "Can commuters from outer suburbs reach central plazas reliably by bus/rail without owning a two-wheeler or car?",
+      "Are bus shelters shaded and step-free?",
     ],
     evidenceToCollect: [
-      "Transit headway reliability, crowding metrics, and step-free access percentage.",
+      "Bus headway adherence, e-bus fleet share, and feeder footpath continuity.",
     ],
     failureModes: [
-      "Enacting strict car bans before outer-suburb transit frequency is upgraded, trapping car-dependent commuters.",
+      "Restricting vehicles in a central market while feeder bus reliability deteriorates.",
     ],
     engineeringSafeguards: [
-      "Synchronize zone launch with bus-lane priority, fare caps, and suburban feeder routes.",
+      "Synchronize pedestrianisation with dedicated bus lanes and electric bus procurement (TN EV Policy 2023).",
     ],
     exampleIndicators: [
-      "Transit frequency during off-peak & night shifts",
-      "Protected cycleway continuity (%)",
+      "Electric bus share of STU fleet (%)",
+      "Peak bus headway adherence (%)",
     ],
   },
   {
@@ -292,27 +283,27 @@ export const ETHICAL_DIMENSIONS: EthicalDimension[] = [
     title: "Long-Term Resilience & Adaptability",
     shortTitle: "Resilience",
     summary:
-      "Tests whether the policy adapts to fleet electrification, extreme heat/flooding, legal challenges, and evolving urban demographics.",
+      "Tests whether street infrastructure survives northeast monsoon flooding, utility digs, and ongoing maintenance budgets.",
     whatToEvaluate: [
-      "Sunset/review clauses as Euro 6/EV adoption makes older emissions thresholds obsolete.",
-      "Climate adaptation co-benefits: permeable paving, tree canopy, and emergency-route resilience.",
+      "Stormwater drainage integration and underground utility ducts (preventing repeated footpath excavation).",
+      "Dedicated multi-year municipal O&M budget for bollard repair, cleaning, and tree care.",
     ],
     decisionQuestions: [
-      "What happens when 98% of cars meet Euro 6—does congestion or tyre wear still harm the street?",
-      "Does the legal framework withstand judicial review (e.g., Madrid Central -> Madrid 360 transition)?",
+      "Do newly paved footpaths flood during northeast monsoon downpours?",
+      "Are telecom and power cables buried in accessible utility ducts?",
     ],
     evidenceToCollect: [
-      "Scheduled independent review cycles (1-year, 3-year, 5-year) and permeable surface share.",
+      "Monsoon waterlogging incident logs and annual O&M budget allocation.",
     ],
     failureModes: [
-      "Static regulations that celebrate compliance even as SUV weight and congestion rebound.",
+      "Capital-only Smart City builds that degrade within 3 years due to utility cuts and missing O&M contracts.",
     ],
     engineeringSafeguards: [
-      "Built-in statutory review triggers and shift from pure emissions tags to space/weight/exposure metrics.",
+      "Standardize underground utility chambers and ring-fence multi-year maintenance contracts.",
     ],
     exampleIndicators: [
-      "Scheduled independent audit cadence",
-      "Permeable green surface gain (m²)",
+      "Monsoon drainage uptime",
+      "Multi-year O&M maintenance allocation",
     ],
   },
 ];
@@ -322,135 +313,135 @@ export const ENGINEERING_LIFECYCLE = [
     stage: 1,
     name: "Diagnose",
     detail:
-      "Map baseline pollution hotspots, collision clusters, transit deserts, and socioeconomic vulnerability before choosing an instrument.",
+      "Map pedestrian crash hotspots, TNPCB/CPCB pollution exposure disparities, flood zones, and transit deserts before choosing a corridor.",
   },
   {
     stage: 2,
     name: "Design",
     detail:
-      "Select zone geometry (cordon, sector circulation, superblock, or school street), exemptions, transit upgrades, and privacy-preserving enforcement.",
+      "Select cross-sections (pedestrian plaza, segregated cycle track, temple loop), underground utility ducts, shade trees, and accessible shuttle bays.",
   },
   {
     stage: 3,
     name: "Consult",
     detail:
-      "Co-design with residents, disability advocates, small traders, delivery workers, and peripheral neighbourhoods using accessible offline + online channels.",
+      "Engage local shoppers, street vendors, auto unions, disability advocates, and women's groups in Tamil & local ward workshops.",
   },
   {
     stage: 4,
     name: "Pilot",
     detail:
-      "Run time-bounded tactical trials or grace periods with paired interior/perimeter sensors to test spillover and transit load.",
+      "Test street closures or junction islands using tactical paint and planters to observe traffic spillover and emergency vehicle turning radii.",
   },
   {
     stage: 5,
     name: "Implement",
     detail:
-      "Launch transit capacity expansions and scrappage/retrofit grants ahead of enforcement, accompanied by clear signage and warning notices.",
+      "Build anti-slip barrier-free paving, demarcated vendor stalls, off-street parking bays, and synchronized electric bus feeders.",
   },
   {
     stage: 6,
     name: "Monitor",
     detail:
-      "Continuously publish weather-normalized air quality, collision, retail footfall, and displacement metrics with explicit quality flags.",
+      "Stream live meteorological and air-quality metrics (Open-Meteo CAMS + TNPCB CAAQMS) alongside pedestrian footfall and crash logs.",
   },
   {
     stage: 7,
     name: "Audit",
     detail:
-      "Commission independent equity, privacy (DPIA), and causal impact evaluations—acknowledging counterfactual uncertainty.",
+      "Publish independent university/civic audits of equity, maintenance, monsoon drainage, and air-quality outcomes.",
   },
   {
     stage: 8,
     name: "Improve",
     detail:
-      "Adapt exemptions, perimeter traffic calming, and streetscape accessibility based on appeals data and community feedback.",
+      "Enforce against two-wheeler footpath encroachment, expand shade canopy, and replicate proven designs into underserved outer wards.",
   },
 ];
 
 export const ETHICAL_DECISION_SEQUENCE = [
-  "1. Define the problem and affected area (avoid arbitrary boundaries that shift harm next door).",
-  "2. Identify stakeholders, explicitly including groups often excluded (disabled riders, night workers, renters, small traders).",
-  "3. Establish baseline conditions (air quality, collisions, transit headways, vehicle ownership by income).",
-  "4. Compare policy and engineering alternatives (ULEZ pricing vs physical sector circulation vs street reallocation).",
-  "5. Assess benefits, burdens, rights, and risks across every group.",
-  "6. Consult affected communities transparently and document what changed.",
-  "7. Pilot and monitor both interior and perimeter corridors.",
-  "8. Publish transparent, raw, and uncertainty-labelled results.",
-  "9. Provide accessible appeals, warning periods, and corrective mechanisms.",
-  "10. Reassess and adapt as fleets, climate risks, and demographics evolve.",
+  "1. Define the urban corridor and affected wards (including industrial and outer corridors, not just flagship centres).",
+  "2. Identify all stakeholders: pedestrians, street hawkers, disabled residents, elderly shoppers, bus commuters, and traders.",
+  "3. Establish baseline conditions (TNPCB/CPCB air quality, crash clusters, heat stress, and transit headways).",
+  "4. Compare engineering alternatives (pedestrian plaza vs NMT corridor vs EV bus priority vs off-street parking).",
+  "5. Assess benefits, livelihood impacts, thermal comfort, and displacement risks across every group.",
+  "6. Consult affected communities transparently and incorporate vendor & accessibility accommodations.",
+  "7. Pilot street changes and monitor both interior and parallel perimeter streets.",
+  "8. Publish transparent live environmental and audit data with explicit quality labels.",
+  "9. Provide clear grievance redressal, timed delivery exemptions, and accessible shuttle alternatives.",
+  "10. Maintain, enforce against footpath encroachment, and scale equitably across the city.",
 ];
 
 export const ZONE_TYPOLOGY = [
   {
-    type: "Car-Free Zone",
-    accessRule: "Private motorised vehicles prohibited except emergency, utility, and authorized accessibility/loading windows.",
-    enforcement: "Physical bollards, modal filters, timed delivery windows, or targeted ANPR.",
-    strengths: "Maximizes pedestrian safety, noise drop, and civic space reclamation.",
-    risks: "Can isolate mobility-impaired residents or disrupt deliveries if micro-hubs and exemptions are weak.",
+    type: "NMT Pedestrian Plaza",
+    accessRule: "Private vehicles restricted; wide stone promenade reserved for pedestrians, play, vendors, and battery shuttles (e.g., Pondy Bazaar, Chennai).",
+    enforcement: "Physical bollards, raised continuous paving, off-street parking, and municipal marshals.",
+    strengths: "Dramatically improves pedestrian safety, retail footfall, and accessibility with zero ANPR surveillance.",
+    risks: "Risk of two-wheeler encroachment outside the core and displacement onto parallel residential lanes.",
   },
   {
-    type: "Pedestrian-Priority Zone",
-    accessRule: "Pedestrians hold legal right-of-way; essential vehicles allowed at walking pace (e.g., 10–15 km/h).",
-    enforcement: "Raised shared surfaces, planters, chicanes, and time-restricted access.",
-    strengths: "Balances universal door-to-door accessibility with dramatic traffic calming (e.g., Superblocks).",
-    risks: "Fast e-bikes/scooters and flush kerbs can create hazards for blind or low-vision pedestrians.",
+    type: "Smart City NMT Corridor",
+    accessRule: "Motorised lanes calmed and narrowed; segregated walking & cycling tracks along arterial loops (e.g., Race Course, Coimbatore).",
+    enforcement: "Physical kerb separation, table-top crossings, and intersection redesign.",
+    strengths: "Protects vulnerable road users while preserving arterial bus and emergency access.",
+    risks: "Can become isolated 'showcase streets' unless connected into a citywide network.",
   },
   {
-    type: "Low-Emission Zone (LEZ)",
-    accessRule: "Restricts or charges older high-emission vehicles (typically pre-Euro 4/5/6 diesel) inside a defined boundary.",
-    enforcement: "ANPR cameras, windshield vignettes (Crit'Air / DGT), or manual checks.",
-    strengths: "Accelerates fleet modernization across large metropolitan basins.",
-    risks: "Regressive cost burden on low-income drivers unless paired with targeted scrappage grants.",
+    type: "Temple Precinct Pedestrianisation",
+    accessRule: "High-density pilgrim walking priority around concentric historic streets with timed logistics (e.g., Meenakshi Temple, Madurai).",
+    enforcement: "Traffic-police barricades, one-way calming, and stone pedestrian platforms.",
+    strengths: "Safeguards huge pedestrian volumes in narrow historic grids.",
+    risks: "Requires heat shading, water cooling, and seamless e-cart links for elderly pilgrims.",
   },
   {
-    type: "Ultra-Low-Emission Zone (ULEZ)",
-    accessRule: "Stricter tailpipe threshold (e.g., Euro 4 petrol & Euro 6 diesel) operating 24/7 with daily non-compliance charge.",
-    enforcement: "Automated ANPR camera network cross-checked against national vehicle registries.",
-    strengths: "Rapidly reduces high-NOx diesel fleet share across broad urban areas (e.g., London).",
-    risks: "High surveillance footprint; does not directly reduce total vehicle volume or tyre/brake PM if compliant cars replace old ones.",
+    type: "EV Transit & Clean Corridor",
+    accessRule: "Zero-emission public bus prioritization paired with barrier-free bus-to-footpath hubs (e.g., CUMTA/MTC Chennai, Trichy).",
+    enforcement: "Bus-bay design, STU fleet procurement mandates (TN EV Policy 2023), and depot charging.",
+    strengths: "Cuts corridor tailpipe NOx/PM2.5 without penalizing lower-income bus riders.",
+    risks: "Requires multi-agency coordination (CUMTA, MTC, CMRL, TNEB) and clean grid power.",
   },
 ];
 
 export const GLOSSARY_TERMS = [
   {
-    term: "NO₂ (Nitrogen Dioxide)",
+    term: "NMT (Non-Motorised Transport)",
     definition:
-      "A reactive gas formed primarily from fossil-fuel combustion in motor vehicles and heating; strongly linked to asthma exacerbation and respiratory inflammation. WHO 2021 guideline: 10 µg/m³ annual mean, 25 µg/m³ 24-hour mean.",
+      "Walking, cycling, and human/battery-assisted micro-mobility. Greater Chennai Corporation adopted India's first municipal NMT Policy in October 2014, mandating ≥60% of transport budgets for NMT.",
   },
   {
-    term: "PM2.5 & PM10 (Particulate Matter)",
+    term: "CPCB NAAQS (National Ambient Air Quality Standards)",
     definition:
-      "Inhalable solid/liquid particles ≤ 2.5 µm (deep lung penetration) and ≤ 10 µm. Urban transport contributes via both exhaust and non-exhaust sources (brake pads, tyre wear, resuspended road dust).",
+      "India's statutory ambient air-quality limits set by the Central Pollution Control Board: 24h limits are PM2.5 = 60 µg/m³, PM10 = 100 µg/m³, NO₂ = 80 µg/m³—substantially less strict than WHO 2021 health guidelines.",
   },
   {
-    term: "ANPR (Automatic Number Plate Recognition)",
+    term: "TNPCB CAAQMS",
     definition:
-      "Optical camera and OCR technology used to enforce cordon charges or LEZ rules by matching licence plates against emissions registries. Raises privacy/retention governance requirements.",
+      "Continuous Ambient Air Quality Monitoring Stations operated by the Tamil Nadu Pollution Control Board and CPCB across Chennai, Coimbatore, Madurai, Trichy, Salem, and Thoothukudi.",
   },
   {
-    term: "Traffic Displacement (Boundary Spillover)",
+    term: "CUMTA (Chennai Unified Metropolitan Transport Authority)",
     definition:
-      "Phenomenon where restricting vehicles inside a zone causes drivers to reroute onto adjacent boundary roads, potentially shifting congestion and emissions to neighbouring communities.",
+      "Statutory authority coordinating multi-modal transport across the Chennai Metropolitan Area—integrating MTC electric buses, Chennai Metro (CMRL), suburban rail, and NMT feeders.",
   },
   {
-    term: "Modal Filter",
+    term: "NO₂ (Nitrogen Dioxide) & PM2.5",
     definition:
-      "A physical street barrier (bollard, planter, bus gate) that blocks private through-traffic while allowing pedestrians, cyclists, and often emergency vehicles or buses to pass.",
+      "Key combustion and particulate pollutants tracked in µg/m³. WHO 2021 24h benchmarks are 25 µg/m³ (NO₂) and 15 µg/m³ (PM2.5).",
   },
   {
-    term: "Green Gentrification",
+    term: "Livelihood & Vendor Integration",
     definition:
-      "Process in which environmental upgrades (parks, pedestrianised plazas, clean-air zones) raise local property values and rents, risking displacement of lower-income residents and small shops.",
+      "Designing demarcated, shaded vending spaces directly inside pedestrian plazas (as in Pondy Bazaar) so street hawkers share economic benefits rather than facing eviction.",
   },
   {
-    term: "Counterfactual Baseline",
+    term: "Utility Ducting",
     definition:
-      "A modelled estimate of what pollution or traffic levels would have been in the absence of a policy, used to separate policy effects from background fleet renewal and weather.",
+      "Burying electrical, telecom, and stormwater lines beneath sidewalks so repeated utility repairs do not break newly built accessible footpaths.",
   },
   {
-    term: "Procedural Justice",
+    term: "Boundary Spillover",
     definition:
-      "Fairness in how urban transport decisions are made—who is consulted, whose evidence counts, whether disabled and marginalized residents can participate, and whether appeal rights exist.",
+      "Traffic, parking, or emissions shifting onto adjacent side streets or industrial outer wards when one central corridor is restricted without wider transit upgrades.",
   },
 ];

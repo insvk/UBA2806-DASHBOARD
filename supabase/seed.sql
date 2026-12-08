@@ -1,49 +1,71 @@
 -- =============================================================================
--- UBA2806 Seed Data for Supabase (Cities, Indicators, Data Sources, Case Studies)
--- Safe to re-run (uses ON CONFLICT DO NOTHING)
+-- UBA2806 Seed Data for Supabase — Tamil Nadu Edition
+-- Cities, Indicators, Verified Data Sources, and Case Studies
+-- Safe to re-run (uses ON CONFLICT DO NOTHING / DO UPDATE)
 -- =============================================================================
+
+-- Clear any legacy non-Tamil-Nadu sample cities if upgrading an existing database
+DELETE FROM public.cities WHERE id IN ('london', 'madrid', 'barcelona', 'oslo', 'ghent', 'paris');
 
 INSERT INTO public.cities (id, slug, name, country, region, latitude, longitude, timezone, population_approx)
 VALUES
-  ('london', 'london', 'London', 'United Kingdom', 'Western Europe', 51.5074, -0.1278, 'Europe/London', 8900000),
-  ('madrid', 'madrid', 'Madrid', 'Spain', 'Southern Europe', 40.4168, -3.7038, 'Europe/Madrid', 3330000),
-  ('barcelona', 'barcelona', 'Barcelona', 'Spain', 'Southern Europe', 41.3874, 2.1686, 'Europe/Madrid', 1660000),
-  ('oslo', 'oslo', 'Oslo', 'Norway', 'Northern Europe', 59.9139, 10.7522, 'Europe/Oslo', 717000),
-  ('ghent', 'ghent', 'Ghent', 'Belgium', 'Western Europe', 51.0543, 3.7174, 'Europe/Brussels', 269000),
-  ('paris', 'paris', 'Paris', 'France', 'Western Europe', 48.8566, 2.3522, 'Europe/Paris', 2100000)
-ON CONFLICT (id) DO NOTHING;
+  ('chennai', 'chennai', 'Chennai', 'India', 'Tamil Nadu (Northern Coastal)', 13.0418, 80.2341, 'Asia/Kolkata', 7090000),
+  ('coimbatore', 'coimbatore', 'Coimbatore', 'India', 'Tamil Nadu (Western Kongu)', 11.0018, 76.9735, 'Asia/Kolkata', 1601000),
+  ('madurai', 'madurai', 'Madurai', 'India', 'Tamil Nadu (Southern Vaigai)', 9.9195, 78.1193, 'Asia/Kolkata', 1470000),
+  ('trichy', 'trichy', 'Tiruchirappalli', 'India', 'Tamil Nadu (Central Cauvery)', 10.8270, 78.6915, 'Asia/Kolkata', 1022000),
+  ('salem', 'salem', 'Salem', 'India', 'Tamil Nadu (North-Western)', 11.6643, 78.1460, 'Asia/Kolkata', 831000),
+  ('thoothukudi', 'thoothukudi', 'Thoothukudi', 'India', 'Tamil Nadu (Southern Coastal)', 8.7642, 78.1348, 'Asia/Kolkata', 411000)
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  country = EXCLUDED.country,
+  region = EXCLUDED.region,
+  latitude = EXCLUDED.latitude,
+  longitude = EXCLUDED.longitude,
+  timezone = EXCLUDED.timezone,
+  population_approx = EXCLUDED.population_approx;
 
 INSERT INTO public.indicators (id, name, category, unit, definition, who_guideline_value, who_averaging_period)
 VALUES
-  ('nitrogen_dioxide', 'Nitrogen Dioxide (NO₂)', 'air_quality', 'µg/m³', 'Traffic-linked gaseous pollutant measured near surface (~10m model or roadside station). Major contributor to respiratory inflammation.', 25, '24-hour mean (WHO 2021; annual guideline is 10 µg/m³)'),
-  ('pm2_5', 'Fine Particulate Matter (PM2.5)', 'air_quality', 'µg/m³', 'Inhalable airborne particles ≤ 2.5 micrometres from exhaust, brake/tyre wear, heating, and secondary aerosols.', 15, '24-hour mean (WHO 2021; annual guideline is 5 µg/m³)'),
-  ('pm10', 'Coarse Particulate Matter (PM10)', 'air_quality', 'µg/m³', 'Airborne particles ≤ 10 micrometres including road dust, tyre/brake abrasion, and construction particulates.', 45, '24-hour mean (WHO 2021; annual guideline is 15 µg/m³)'),
-  ('ozone', 'Ground-Level Ozone (O₃)', 'air_quality', 'µg/m³', 'Secondary pollutant formed by photochemical reactions of NOx and VOCs in sunlight; can rise locally when NO titration drops.', 100, '8-hour daily max (WHO 2021)'),
-  ('european_aqi', 'European Air Quality Index (EAQI)', 'air_quality', 'index', 'Composite EU index (0–100+ scale in CAMS) reflecting overall ambient air pollution burden.', NULL, 'Hourly modelled index')
-ON CONFLICT (id) DO NOTHING;
+  ('nitrogen_dioxide', 'Nitrogen Dioxide (NO₂)', 'air_quality', 'µg/m³', 'Traffic-linked gaseous pollutant. CPCB India NAAQS: 80 µg/m³ (24h), 40 µg/m³ (annual). WHO 2021: 25 µg/m³ (24h), 10 µg/m³ (annual).', 25, 'WHO 2021 24h mean (CPCB NAAQS 24h is 80 µg/m³)'),
+  ('pm2_5', 'Fine Particulate Matter (PM2.5)', 'air_quality', 'µg/m³', 'Inhalable particulates ≤ 2.5 µm from exhaust, road dust, tyre/brake wear, and biomass/industry. CPCB NAAQS: 60 µg/m³ (24h), 40 µg/m³ (annual). WHO 2021: 15 µg/m³ (24h).', 15, 'WHO 2021 24h mean (CPCB NAAQS 24h is 60 µg/m³)'),
+  ('pm10', 'Coarse Particulate Matter (PM10)', 'air_quality', 'µg/m³', 'Airborne particulates ≤ 10 µm including road dust and construction dust. CPCB NAAQS: 100 µg/m³ (24h), 60 µg/m³ (annual). WHO 2021: 45 µg/m³ (24h).', 45, 'WHO 2021 24h mean (CPCB NAAQS 24h is 100 µg/m³)'),
+  ('ozone', 'Ground-Level Ozone (O₃)', 'air_quality', 'µg/m³', 'Secondary photochemical oxidant formed under strong tropical sunlight from NOx and VOCs. CPCB NAAQS 8h limit: 100 µg/m³.', 100, '8-hour daily max (WHO 2021 & CPCB NAAQS)'),
+  ('european_aqi', 'Modelled Air Quality Index (EAQI)', 'air_quality', 'index', 'Composite atmospheric model index from Copernicus CAMS global feed.', NULL, 'Hourly modelled index')
+ON CONFLICT (id) DO UPDATE SET
+  definition = EXCLUDED.definition,
+  who_guideline_value = EXCLUDED.who_guideline_value,
+  who_averaging_period = EXCLUDED.who_averaging_period;
 
 INSERT INTO public.data_sources (id, title, publisher, source_type, published_date, accessed_date, url, reliability_tier, notes)
 VALUES
-  ('tfl-ulez-2023-2024', 'London-wide Ultra Low Emission Zone (ULEZ) Six-Month & One-Year Evaluation Reports', 'Transport for London (TfL) & Greater London Authority (GLA)', 'official_city', '2024-07', '2026-12-08', 'https://tfl.gov.uk/modes/driving/ultra-low-emission-zone', 'primary_official', 'Primary UK city transport evaluation'),
-  ('gla-ulez-inner-2022', 'Inner London Ultra Low Emission Zone Expansion — First Year Report', 'Greater London Authority (GLA)', 'official_city', '2023-02', '2026-12-08', 'https://www.london.gov.uk/programmes-strategies/environment-and-climate-change/pollution-and-air-quality/ultra-low-emission-zone-ulez', 'primary_official', 'Inner expansion evaluation'),
-  ('isglobal-superblocks-2019', 'Health Impact Assessment of Barcelona Superblocks (Environment International)', 'Barcelona Institute for Global Health (ISGlobal)', 'peer_reviewed', '2019-09', '2026-12-08', 'https://www.isglobal.org/en/-/el-despliegue-de-las-supermanzanas-en-barcelona-evitaria-casi-700-muertes-prematuras-cada-ano', 'peer_reviewed', 'HIA modelling 503 superblocks'),
-  ('bcn-superilles-official', 'Barcelona Superblocks (Superilles) & Green Axes Urban Transformation Programme', 'Ajuntament de Barcelona', 'official_city', '2023-05', '2026-12-08', 'https://ajuntament.barcelona.cat/superilles/en/', 'primary_official', 'Official city superblocks portal'),
-  ('bcnuej-gentrification', 'Green Gentrification and Equity Risks in Barcelona Urban Greening & Superblocks', 'Barcelona Lab for Urban Environmental Justice and Sustainability (BCNUEJ)', 'research_institute', '2022-06', '2026-12-08', 'https://www.bcnuej.org/', 'peer_reviewed', 'Equity and displacement critique'),
-  ('oslo-bilfritt-byliv', 'Car-Free Livability Programme (Bilfritt byliv) Evaluation & Street Space Reallocation', 'City of Oslo (Oslo Kommune)', 'official_city', '2020-03', '2026-12-08', 'https://www.oslo.kommune.no/english/politics-and-administration/projects/car-free-livability-programme/', 'primary_official', 'Ring 1 curb space reallocation'),
-  ('ghent-circulation-plan', 'Ghent Circulation Plan (Circulatieplan) Mobility & Sector Access Evaluation', 'City of Ghent (Stad Gent) & Transport & Mobility Leuven (TML)', 'official_city', '2019-04', '2026-12-08', 'https://stad.gent/en/mobility-ghent/circulation-plan', 'primary_official', '6-sector circulation evaluation'),
-  ('madrid-360-official', 'Madrid 360 Environmental Sustainability Strategy & Low Emission Zones (ZBEDEP)', 'Ayuntamiento de Madrid', 'official_city', '2024-01', '2026-12-08', 'https://www.madrid360.es/', 'primary_official', 'Madrid 360 & DGT phased LEZ'),
-  ('paris-rue-ecoles-airparif', 'Paris Rue aux Écoles, ZFE-m & Airparif School Air Quality Monitoring Campaign', 'Ville de Paris & Airparif', 'official_city', '2023-10', '2026-12-08', 'https://www.airparif.fr/', 'primary_official', '44-school NO2 gradient study'),
-  ('who-aqg-2021', 'WHO Global Air Quality Guidelines (2021)', 'World Health Organization (WHO)', 'international_org', '2021-09-22', '2026-12-08', 'https://www.who.int/publications/i/item/9789240034228', 'primary_official', 'Global health benchmark thresholds'),
-  ('open-meteo-aq-api', 'Open-Meteo Air Quality & Weather API (Copernicus CAMS)', 'Open-Meteo / ECMWF CAMS', 'open_data_api', '2026-12', '2026-12-08', 'https://open-meteo.com/en/docs/air-quality-api', 'live_api', 'Keyless hourly surface air quality'),
-  ('openaq-v3-api', 'OpenAQ v3 Global Ground-Level Air Quality Station Network API', 'OpenAQ', 'open_data_api', '2026-12', '2026-12-08', 'https://docs.openaq.org/', 'live_api', 'Optional physical station network')
-ON CONFLICT (id) DO NOTHING;
+  ('gcc-nmt-policy-2014', 'Greater Chennai Corporation Non-Motorised Transport (NMT) Policy', 'Greater Chennai Corporation (GCC) & ITDP India', 'official_city', '2014-10', '2026-12-08', 'https://www.itdp.org/publication/non-motorised-transport-policy-chennai/', 'primary_official', 'First municipal NMT policy in India'),
+  ('pondy-bazaar-plaza-2019', 'Pondy Bazaar Pedestrian Plaza (T. Nagar Smart City) Evaluation & Design Brief', 'Chennai Smart City Limited (CSCL), DMEO & ITDP India', 'official_city', '2020-02', '2026-12-08', 'https://www.itdp.in/resource/pondy-bazaar-pedestrian-plaza/', 'primary_official', '700-800m T. Nagar pedestrianisation'),
+  ('tn-ev-policy-cumta-2023', 'Tamil Nadu Electric Vehicle Policy 2023 & CUMTA/MTC Electric Bus Fleet Transition', 'Government of Tamil Nadu (Industries Dept) & CUMTA / ITDP', 'government_agency', '2023-02', '2026-12-08', 'https://www.itdp.org/2023/08/21/chennais-road-to-decarbonising-public-transport/', 'primary_official', '30% STU electric bus target by 2030'),
+  ('coimbatore-nmt-racecourse', 'Coimbatore Race Course Model Road & CCMC NMT Network Plan', 'Coimbatore City Municipal Corporation (CCMC) & NIUA / ITDP India', 'official_city', '2022-06', '2026-12-08', 'https://ccmc.gov.in/', 'primary_official', '3-km NMT corridor & junction upgrades'),
+  ('madurai-smartcity-temple', 'Madurai Smart City Area-Based Development: Meenakshi Temple Precinct & Heritage Streets', 'Madurai City Municipal Corporation & TN Smart Cities Mission', 'official_city', '2022-09', '2026-12-08', 'https://www.tn.gov.in/', 'primary_official', 'Concentric Chithirai/Masi street upgrades'),
+  ('trichy-smartcity-bdu', 'Tiruchirappalli Smart City Corridors & Bharathidasan University TNPCB CAAQMS Hub', 'Tiruchirappalli City Corporation & TNPCB / Bharathidasan University', 'government_agency', '2023-04', '2026-12-08', 'https://www.bdu.ac.in/', 'primary_official', 'Regional CAAQMS & NMT integration'),
+  ('salem-smartcity-roads', 'Salem Smart City Limited Model Roads, NMT & TUFIDCO Urban Mobility Projects', 'Salem City Municipal Corporation & TUFIDCO', 'official_city', '2023-01', '2026-12-08', 'https://www.tufidco.in/', 'primary_official', 'Model smart roads & organized parking'),
+  ('thoothukudi-healthy-streets', 'Thoothukudi Municipal Corporation Healthy Streets & NMT Footpath Transformation', 'Thoothukudi City Municipal Corporation & Smart Cities Mission', 'official_city', '2023-07', '2026-12-08', 'https://www.thoothukudicorporation.org/', 'primary_official', 'Anti-slip walkways & off-street parking'),
+  ('cpcb-naaqs-tnpcb', 'National Ambient Air Quality Standards (NAAQS) & Tamil Nadu CAAQMS Network', 'Central Pollution Control Board (CPCB) & Tamil Nadu Pollution Control Board (TNPCB)', 'government_agency', '2024-01', '2026-12-08', 'https://cpcb.nic.in/air-quality-standard/', 'primary_official', 'Statutory Indian PM2.5/NO2 thresholds'),
+  ('who-aqg-2021', 'WHO Global Air Quality Guidelines (2021)', 'World Health Organization (WHO)', 'international_org', '2021-09-22', '2026-12-08', 'https://www.who.int/publications/i/item/9789240034228', 'primary_official', 'Global health-based benchmarks'),
+  ('open-meteo-aq-api', 'Open-Meteo Air Quality & Weather API (Copernicus CAMS Global)', 'Open-Meteo / ECMWF CAMS', 'open_data_api', '2026-12', '2026-12-08', 'https://open-meteo.com/en/docs/air-quality-api', 'live_api', 'Keyless real-time hourly telemetry'),
+  ('openaq-v3-api', 'OpenAQ v3 Ground-Level Air Quality Station Network API (CPCB/TNPCB)', 'OpenAQ', 'open_data_api', '2026-12', '2026-12-08', 'https://docs.openaq.org/', 'live_api', 'Physical CAAQMS station readings')
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  publisher = EXCLUDED.publisher,
+  url = EXCLUDED.url;
 
 INSERT INTO public.case_studies (id, city_id, slug, policy_name, intervention_type, summary, what_implemented, where_implemented, evidence_tier, last_verified_date)
 VALUES
-  ('london-ulez', 'london', 'london', 'London Ultra Low Emission Zone (ULEZ)', 'ULEZ', '24/7 emissions-standard cordon requiring Euro 4 petrol and Euro 6 diesel compliance or £12.50 daily charge across Greater London.', 'Daily charge on non-compliant vehicles paired with scrappage grants and bus electrification.', 'Central London (2019), Inner London (2021), All 32 London Boroughs (2023).', 'high', '2026-12-08'),
-  ('madrid-360', 'madrid', 'madrid', 'Madrid Central / Madrid 360 Low-Emission Strategy', 'LEZ', 'Phased DGT environmental-label restrictions across Centro, Plaza Elíptica, M-30, and citywide alongside EMT bus electrification.', 'Progressive bans on unlabelled Category A non-resident vehicles with municipal fleet upgrades.', 'Distrito Centro, Plaza Elíptica, M-30 ring, and Madrid municipality.', 'high', '2026-12-08'),
-  ('barcelona-superblocks', 'barcelona', 'barcelona', 'Barcelona Superblocks (Superilles) & Eixample Green Axes', 'Superblock', 'Physical street-grid redesign clustering 3x3 blocks into 10 km/h pedestrian-priority interiors.', 'Looping traffic geometry, planters, bollards, play areas, and green cooling corridors.', 'Poblenou, Sant Antoni, Horta, and Eixample Green Axes.', 'high', '2026-12-08'),
-  ('oslo-car-free', 'oslo', 'oslo', 'Oslo Car-Free Livability Programme (Bilfritt byliv)', 'Car-Free Zone', 'Systematic removal of ~760-800 central on-street parking bays while preserving disabled HC parking and emergency access.', 'Curb-space reallocation to seating, playgrounds, winter-cleared cycleways, and transit.', 'Central Oslo inside Ring 1 (~1.9 km²).', 'moderate', '2026-12-08'),
-  ('ghent-circulation-plan', 'ghent', 'ghent', 'Ghent Circulation Plan (Circulatieplan)', 'Circulation Plan', 'Divided historic inner city into six traffic sectors around a pedestrian core to eliminate cut-through traffic.', 'Physical modal filters (knips) and selective ANPR bus/tram gates paired with R40 ring routing.', 'Historic inner city of Ghent inside the R40 ring road.', 'high', '2026-12-08'),
-  ('paris-zfe-pedestrian', 'paris', 'paris', 'Paris Pedestrianisation, Rue aux Écoles & ZFE-m', 'Pedestrianisation', 'Child-protection pedestrianisation of 210+ school streets combined with central ZTL and metropolitan Crit-Air ZFE-m.', 'Permanent school street closures, greenery, and phased Crit-Air emissions restrictions.', 'All 20 Paris arrondissements and Métropole du Grand Paris.', 'high', '2026-12-08')
-ON CONFLICT (id) DO NOTHING;
+  ('chennai-pondy-bazaar', 'chennai', 'chennai', 'T. Nagar Pedestrian Plaza, GCC NMT Policy & MTC E-Bus Corridor', 'NMT Pedestrian Plaza', 'India''s first municipal NMT policy (2014) anchored by the 700–800 m Pondy Bazaar Pedestrian Plaza (2019) and CUMTA/MTC electric bus transition.', 'Wide barrier-free stone footpaths, battery shuttle carts, organized vendor zones, children''s play pockets, underground utility ducts, and MTC e-bus depot electrification.', 'Sir Thyagaraya Road (Pondy Bazaar, T. Nagar) and Mega Streets corridors across Greater Chennai.', 'high', '2026-12-08'),
+  ('coimbatore-race-course', 'coimbatore', 'coimbatore', 'Race Course Model Road & CCMC NMT Network', 'Smart City NMT Corridor', '3-km circular smart-street transformation pairing segregated pedestrian walkways, cycle tracks, and Kovai junction safety redesigns.', 'Segregated walking and cycling tracks, shaded seating, open-air fitness pockets, demarcated vending spaces, and junction geometry redesign.', 'Race Course Road, RS Puram / Cross Cut connections, and Kovai NMT junctions in Coimbatore.', 'high', '2026-12-08'),
+  ('madurai-temple-precinct', 'madurai', 'madurai', 'Meenakshi Temple Precinct Pedestrianisation & Heritage Ring Streets', 'Temple Precinct Pedestrianisation', 'Concentric historic streetscape redesign around Sri Meenakshi Sundareswarar Temple prioritizing high-density pilgrim walking and heritage access.', 'Wide stone-paved pedestrian platforms, underground utility cabling, traffic-calmed concentric loops, and a 12-monument Heritage Pathway.', 'Chithirai, Velli Veethi, Avani Moola, and Masi streets in Madurai core.', 'moderate', '2026-12-08'),
+  ('trichy-smart-corridors', 'trichy', 'trichy', 'Tiruchirappalli Smart City Transit-Pedestrian Corridors & TNPCB Hub', 'EV Transit & Clean Corridor', 'Continuous footpaths and transit-hub accessibility links paired with TNPCB scientific air-quality monitoring at Bharathidasan University.', 'Barrier-free pedestrian footpaths, stormwater integration, bus-rail transfer plazas, and continuous CAAQMS urban monitoring.', 'Chatram / Rockfort commercial core and Bharathidasan University CAAQMS corridor, Tiruchirappalli.', 'moderate', '2026-12-08'),
+  ('salem-smart-roads', 'salem', 'salem', 'Salem Model Smart Roads & Organized Parking Corridors', 'Smart Road & Freight Control', 'Smart Cities street redesign combining continuous pedestrian paths, cycle lanes, and off-street parking to relieve commercial core congestion.', 'Structured walkways, cycle tracks, organized off-street parking bays, and highway-edge TNPCB air-quality monitoring.', 'Salem Junction, Old Bus Stand core, and major arterial corridors in Salem.', 'moderate', '2026-12-08'),
+  ('thoothukudi-healthy-streets', 'thoothukudi', 'thoothukudi', 'Thoothukudi Healthy Streets & Coastal NMT Footpath Programme', 'Healthy Streets & Coastal NMT', 'Anti-slip continuous footpaths and off-street parking designed to reclaim commercial walkways alongside TNPCB coastal air monitoring.', 'Wide anti-slip pedestrian walkways, shaded crossings, off-street parking bays, and port-corridor CAAQMS tracking.', 'Thoothukudi Municipal Corporation commercial core and coastal corridors.', 'emerging', '2026-12-08')
+ON CONFLICT (id) DO UPDATE SET
+  policy_name = EXCLUDED.policy_name,
+  intervention_type = EXCLUDED.intervention_type,
+  summary = EXCLUDED.summary,
+  what_implemented = EXCLUDED.what_implemented,
+  where_implemented = EXCLUDED.where_implemented;

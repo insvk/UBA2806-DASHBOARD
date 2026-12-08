@@ -1,11 +1,12 @@
 -- =============================================================================
 -- UBA2806 Capstone: Ethical Engineering of Car-Free & Low-Emission Urban Zones
--- Supabase PostgreSQL Schema & Row-Level Security (Free Tier Compatible)
+-- Tamil Nadu Edition — Supabase PostgreSQL Schema & Row-Level Security
+-- Safe to re-run (idempotent)
 -- =============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. Cities
+-- 1. Cities (Tamil Nadu Urban Corporations)
 CREATE TABLE IF NOT EXISTS public.cities (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
@@ -40,15 +41,33 @@ CREATE TABLE IF NOT EXISTS public.case_studies (
   city_id TEXT NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
   slug TEXT UNIQUE NOT NULL,
   policy_name TEXT NOT NULL,
-  intervention_type TEXT NOT NULL CHECK (intervention_type IN ('ULEZ', 'LEZ', 'Car-Free Zone', 'Superblock', 'Circulation Plan', 'Pedestrianisation')),
+  intervention_type TEXT NOT NULL CHECK (intervention_type IN ('NMT Pedestrian Plaza', 'Smart City NMT Corridor', 'Temple Precinct Pedestrianisation', 'EV Transit & Clean Corridor', 'Smart Road & Freight Control', 'Healthy Streets & Coastal NMT')),
   summary TEXT NOT NULL,
   what_implemented TEXT NOT NULL,
   where_implemented TEXT NOT NULL,
   evidence_tier TEXT NOT NULL CHECK (evidence_tier IN ('high', 'moderate', 'emerging')),
   last_verified_date DATE NOT NULL,
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.case_studies
+  ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+-- Allow updated Tamil Nadu intervention types if migrating an earlier table
+ALTER TABLE public.case_studies DROP CONSTRAINT IF EXISTS case_studies_intervention_type_check;
+ALTER TABLE public.case_studies
+  ADD CONSTRAINT case_studies_intervention_type_check
+  CHECK (intervention_type IN (
+    'NMT Pedestrian Plaza',
+    'Smart City NMT Corridor',
+    'Temple Precinct Pedestrianisation',
+    'EV Transit & Clean Corridor',
+    'Smart Road & Freight Control',
+    'Healthy Streets & Coastal NMT',
+    'ULEZ', 'LEZ', 'Car-Free Zone', 'Superblock', 'Circulation Plan', 'Pedestrianisation'
+  ));
 
 -- 4. Policies & Rules
 CREATE TABLE IF NOT EXISTS public.policies (
@@ -72,7 +91,7 @@ CREATE TABLE IF NOT EXISTS public.indicators (
   who_averaging_period TEXT
 );
 
--- 6. Indicator Observations (Real-time & Historical Telemetry)
+-- 6. Indicator Observations (Real-time Cloud Telemetry Log)
 CREATE TABLE IF NOT EXISTS public.indicator_observations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   city_id TEXT NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
@@ -89,6 +108,9 @@ CREATE TABLE IF NOT EXISTS public.indicator_observations (
 
 CREATE INDEX IF NOT EXISTS idx_observations_city_observed
   ON public.indicator_observations (city_id, observed_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_observations_unique_reading
+  ON public.indicator_observations (city_id, indicator_id, observed_at);
 
 -- 7. Source Claims
 CREATE TABLE IF NOT EXISTS public.source_claims (
@@ -142,7 +164,7 @@ CREATE TABLE IF NOT EXISTS public.saved_comparisons (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 12. AI Conversations (Optional Persistence)
+-- 12. AI Conversations (Service Role Persistence)
 CREATE TABLE IF NOT EXISTS public.ai_conversations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   session_key TEXT NOT NULL,
@@ -153,7 +175,7 @@ CREATE TABLE IF NOT EXISTS public.ai_conversations (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 13. Issue / Correction Reports (Methodology Route)
+-- 13. Issue / Correction Reports
 CREATE TABLE IF NOT EXISTS public.issue_reports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   target_section TEXT NOT NULL CHECK (char_length(target_section) BETWEEN 2 AND 120),
@@ -193,7 +215,6 @@ ALTER TABLE public.ai_conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.issue_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
--- Public read access for open educational research datasets
 DROP POLICY IF EXISTS "Public read cities" ON public.cities;
 CREATE POLICY "Public read cities" ON public.cities FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public read data_sources" ON public.data_sources;
@@ -209,7 +230,6 @@ CREATE POLICY "Public read observations" ON public.indicator_observations FOR SE
 DROP POLICY IF EXISTS "Public read source_claims" ON public.source_claims;
 CREATE POLICY "Public read source_claims" ON public.source_claims FOR SELECT USING (true);
 
--- Public read & constrained insert for community ethical assessments & issue reports
 DROP POLICY IF EXISTS "Public read public assessments" ON public.ethical_assessments;
 CREATE POLICY "Public read public assessments" ON public.ethical_assessments FOR SELECT USING (is_public = true);
 DROP POLICY IF EXISTS "Public insert assessments" ON public.ethical_assessments;
@@ -231,10 +251,6 @@ CREATE POLICY "Public insert saved_comparisons" ON public.saved_comparisons FOR 
 DROP POLICY IF EXISTS "Public insert issue_reports" ON public.issue_reports;
 CREATE POLICY "Public insert issue_reports" ON public.issue_reports FOR INSERT WITH CHECK (char_length(description) >= 10);
 
--- Restrict ai_conversations & audit_logs to service_role only (no anon read/write)
--- Service role bypasses RLS automatically.
-
--- Enable Supabase Realtime idempotently for live telemetry & collaborative assessments
 DO $$
 BEGIN
   IF NOT EXISTS (

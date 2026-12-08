@@ -2,17 +2,16 @@ export type DataQualityStatus =
   | "verified"
   | "provisional"
   | "estimated"
-  | "sample"
   | "stale"
   | "unavailable";
 
 export type InterventionType =
-  | "ULEZ"
-  | "LEZ"
-  | "Car-Free Zone"
-  | "Superblock"
-  | "Circulation Plan"
-  | "Pedestrianisation";
+  | "NMT Pedestrian Plaza"
+  | "Smart City NMT Corridor"
+  | "Temple Precinct Pedestrianisation"
+  | "EV Transit & Clean Corridor"
+  | "Smart Road & Freight Control"
+  | "Healthy Streets & Coastal NMT";
 
 export type EvidenceTier = "high" | "moderate" | "emerging";
 
@@ -70,7 +69,7 @@ export interface OutcomeIndicator {
 export interface MonitoringStationPoint {
   id: string;
   name: string;
-  stationType: "urban_background" | "roadside" | "model_grid_centroid";
+  stationType: "tnpcb_caaqms" | "cpcb_caaqms" | "model_grid_centroid";
   latitude: number;
   longitude: number;
   notes: string;
@@ -150,10 +149,20 @@ export interface WeatherSnapshot {
   qualityStatus: DataQualityStatus;
 }
 
+export interface OpenAqStationReading {
+  locationId: number;
+  locationName: string;
+  parameter: string;
+  value: number;
+  unit: string;
+  observedAt: string;
+}
+
 export interface CityTelemetry {
   citySlug: string;
   cityName: string;
   country: string;
+  region: string;
   code: string;
   latitude: number;
   longitude: number;
@@ -167,7 +176,8 @@ export interface CityTelemetry {
   };
   hourly: TelemetryHourlyPoint[];
   weather: WeatherSnapshot;
-  observedAt: string;
+  openaqStations: OpenAqStationReading[];
+  observedAt: string | null;
   retrievedAt: string;
   providerName: string;
   providerUrl: string;
@@ -179,8 +189,9 @@ export interface TelemetryResponse {
   cities: CityTelemetry[];
   range: "24h" | "72h" | "7d";
   retrievedAt: string;
-  upstreamStatus: "live" | "partial" | "sample_fallback";
+  upstreamStatus: "live" | "partial" | "unavailable";
   openaqConfigured: boolean;
+  supabaseSyncedCount: number;
   notice: string;
 }
 
@@ -200,7 +211,7 @@ export interface EthicalDimension {
 
 export interface AssessmentDimensionScore {
   dimensionId: string;
-  score: number; // 1 to 5
+  score: number;
   confidence: "low" | "medium" | "high";
   note: string;
 }

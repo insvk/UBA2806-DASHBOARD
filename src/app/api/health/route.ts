@@ -5,7 +5,7 @@ export interface ServiceHealthItem {
   id: string;
   name: string;
   category: string;
-  status: "online" | "configured" | "fallback" | "unconfigured" | "offline";
+  status: "online" | "configured" | "unconfigured" | "offline";
   detail: string;
   latencyMs?: number;
 }
@@ -13,13 +13,13 @@ export interface ServiceHealthItem {
 export async function GET() {
   const services: ServiceHealthItem[] = [];
 
-  // 1. Open-Meteo Air Quality probe
+  // 1. Open-Meteo Air Quality probe (Chennai T. Nagar coordinates)
   const aqStart = Date.now();
   try {
     const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 4500);
+    const t = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(
-      "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=51.5074&longitude=-0.1278&hourly=nitrogen_dioxide&forecast_days=1",
+      "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.0418&longitude=80.2341&hourly=nitrogen_dioxide&forecast_days=1",
       { signal: controller.signal, cache: "no-store" }
     );
     clearTimeout(t);
@@ -29,8 +29,8 @@ export async function GET() {
       category: "Live Telemetry (Keyless)",
       status: res.ok ? "online" : "offline",
       detail: res.ok
-        ? "Copernicus CAMS hourly NO₂, PM2.5, PM10, O₃ active"
-        : `HTTP ${res.status}`,
+        ? "Live Copernicus CAMS Global hourly NO₂, PM2.5, PM10, O₃ for Tamil Nadu"
+        : `Upstream HTTP ${res.status}`,
       latencyMs: Date.now() - aqStart,
     });
   } catch {
@@ -38,18 +38,18 @@ export async function GET() {
       id: "open-meteo-aq",
       name: "Open-Meteo Air Quality (CAMS)",
       category: "Live Telemetry (Keyless)",
-      status: "fallback",
-      detail: "Upstream unreachable — deterministic sample fallback available",
+      status: "offline",
+      detail: "Live air-quality upstream unreachable",
     });
   }
 
-  // 2. Open-Meteo Weather probe
+  // 2. Open-Meteo Weather probe (Chennai coordinates)
   const wxStart = Date.now();
   try {
     const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 4500);
+    const t = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m",
+      "https://api.open-meteo.com/v1/forecast?latitude=13.0418&longitude=80.2341&current=temperature_2m",
       { signal: controller.signal, cache: "no-store" }
     );
     clearTimeout(t);
@@ -59,8 +59,8 @@ export async function GET() {
       category: "Meteorological Context (Keyless)",
       status: res.ok ? "online" : "offline",
       detail: res.ok
-        ? "Temperature, wind speed, and humidity context active"
-        : `HTTP ${res.status}`,
+        ? "Live temperature, wind speed, and humidity for Tamil Nadu cities"
+        : `Upstream HTTP ${res.status}`,
       latencyMs: Date.now() - wxStart,
     });
   } catch {
@@ -79,15 +79,15 @@ export async function GET() {
     const sb = getSupabaseServerClient();
     const sbStart = Date.now();
     try {
-      const { error } = await sb!.from("cities").select("id").limit(1);
+      const { data, error } = await sb!.from("cities").select("id").limit(6);
       services.push({
         id: "supabase-db",
         name: "Supabase PostgreSQL & Realtime",
         category: "Cloud Persistence (Free Tier)",
         status: error ? "configured" : "online",
         detail: error
-          ? `Connected, schema check note: ${error.message}`
-          : "Connected to cloud PostgreSQL & Realtime channels",
+          ? `Connected, schema note: ${error.message}`
+          : `Connected (${data?.length ?? 0} Tamil Nadu cities seeded) & Realtime active`,
         latencyMs: Date.now() - sbStart,
       });
     } catch {
@@ -106,7 +106,7 @@ export async function GET() {
       category: "Cloud Persistence (Free Tier)",
       status: "unconfigured",
       detail:
-        "Optional env vars not set — using local browser storage + verified seed registry",
+        "Add NEXT_PUBLIC_SUPABASE_URL & keys to enable cloud observation logging & Realtime",
     });
   }
 
@@ -124,24 +124,24 @@ export async function GET() {
     category: "Server-Side LLM + RAG",
     status: hasGemini || hasOpenAi ? "online" : "unconfigured",
     detail: hasGemini
-      ? `Configured via Google Gemini (${process.env.GEMINI_MODEL || "gemini-2.5-flash"})`
+      ? `Configured via Google Gemini (${process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"})`
       : hasOpenAi
       ? `Configured via OpenAI-compatible (${process.env.OPENAI_MODEL || "gpt-4o-mini"})`
       : "No AI key configured — grounded RAG excerpts remain active; set GEMINI_API_KEY or OPENAI_API_KEY",
   });
 
-  // 5. OpenAQ v3 (Optional)
+  // 5. OpenAQ v3 (Physical CPCB / TNPCB CAAQMS)
   const hasOpenAq = Boolean(
     process.env.OPENAQ_API_KEY && process.env.OPENAQ_API_KEY.trim().length > 10
   );
   services.push({
     id: "openaq-v3",
-    name: "OpenAQ v3 Station Network",
+    name: "OpenAQ v3 (CPCB / TNPCB CAAQMS)",
     category: "Physical Station API (Optional)",
     status: hasOpenAq ? "configured" : "unconfigured",
     detail: hasOpenAq
-      ? "OPENAQ_API_KEY configured on server"
-      : "Optional key not set — Open-Meteo CAMS provides primary keyless air quality",
+      ? "OPENAQ_API_KEY active — querying physical Tamil Nadu CAAQMS stations"
+      : "Optional key not set — set OPENAQ_API_KEY to stream ground CPCB/TNPCB station reads",
   });
 
   const activeCount = services.filter(

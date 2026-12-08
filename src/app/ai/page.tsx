@@ -25,11 +25,11 @@ interface ChatTurn {
 }
 
 const PROMPT_SUGGESTIONS = [
-  "Compare London ULEZ and Ghent Circulation Plan on affordability, privacy, and traffic displacement.",
-  "Why did Oslo pivot from a blanket car ban to curb-space parking removal in Bilfritt byliv?",
-  "What are the evidence limitations behind Barcelona Superblocks' 667-deaths projection and green gentrification risks?",
-  "Suggest 6 public consultation questions before launching a school-street pedestrian zone in a low-income district.",
-  "Explain the difference between NO₂ and PM2.5 and why compliant EVs do not eliminate tyre/brake PM.",
+  "Compare Chennai Pondy Bazaar Pedestrian Plaza and Coimbatore Race Course Model Road on vendor livelihoods and spatial equity.",
+  "How does Madurai's Meenakshi Temple Precinct pedestrianisation balance pilgrim accessibility, trader deliveries, and summer heat?",
+  "Why does Chennai's North-South industrial vs NMT divide (Manali/Kodungaiyur vs T. Nagar) matter for environmental justice?",
+  "Suggest 6 public consultation questions before launching an NMT pedestrian plaza in a busy Tamil Nadu market street.",
+  "Explain the difference between India CPCB NAAQS limits and WHO 2021 air-quality guidelines for NO₂ and PM2.5.",
 ];
 
 const CHAT_STORAGE_KEY = "uba2806_ai_history_v1";

@@ -21,9 +21,9 @@ import { CASE_STUDIES } from "@/data/case-studies";
 export default function CompareCitiesPage() {
   const { telemetry } = useTelemetry();
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([
-    "london",
-    "barcelona",
-    "ghent",
+    "chennai",
+    "coimbatore",
+    "madurai",
   ]);
 
   const toggleCity = (slug: string) => {
@@ -110,7 +110,7 @@ export default function CompareCitiesPage() {
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>Methodological Warning:</strong> Do not compare London ULEZ, Barcelona Superblocks, and Ghent Circulation Plan as a win/loss scoreboard. Cordon pricing, geometric street design, and sector loops solve different urban problems and have different measurement scopes.
+            <strong>Methodological Warning:</strong> Do not compare Chennai Pondy Bazaar, Coimbatore Race Course, and Madurai Temple Precinct as a win/loss scoreboard. Metro pedestrian plazas, circular NMT corridors, and concentric heritage streets solve distinct Tamil Nadu urban problems.
           </span>
         </div>
       </section>
@@ -123,14 +123,14 @@ export default function CompareCitiesPage() {
               Current Ambient Pollutant Snapshot (µg/m³)
             </h2>
             <p className="text-xs text-slate-500">
-              Latest Copernicus CAMS surface-grid readings (or clearly labelled sample fallback)
+              100% live Copernicus CAMS surface-grid readings (no static fallback values)
             </p>
           </div>
           {telemetry && (
             <DataQualityBadge
               status={
-                telemetry.upstreamStatus === "sample_fallback"
-                  ? "sample"
+                telemetry.upstreamStatus === "unavailable"
+                  ? "unavailable"
                   : "provisional"
               }
             />

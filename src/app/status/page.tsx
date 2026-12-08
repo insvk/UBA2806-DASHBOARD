@@ -25,7 +25,7 @@ export default function CloudStatusPage() {
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {(health?.services ?? []).map((svc) => {
           const isOnline = svc.status === "online" || svc.status === "configured";
-          const isFallback = svc.status === "fallback";
+          const isOffline = svc.status === "offline";
           return (
             <div
               key={svc.id}
@@ -45,8 +45,8 @@ export default function CloudStatusPage() {
                     "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase",
                     isOnline
                       ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : isFallback
-                      ? "border-amber-200 bg-amber-50 text-amber-800"
+                      : isOffline
+                      ? "border-rose-200 bg-rose-50 text-rose-800"
                       : "border-slate-200 bg-slate-50 text-slate-600"
                   )}
                 >
@@ -55,8 +55,8 @@ export default function CloudStatusPage() {
                       "h-1.5 w-1.5 rounded-full",
                       isOnline
                         ? "bg-emerald-500"
-                        : isFallback
-                        ? "bg-amber-500"
+                        : isOffline
+                        ? "bg-rose-500"
                         : "bg-slate-400"
                     )}
                   />
